@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>PawLoop — Feed Kitty, Fund a Shelter</title>
+<meta name="description" content="PawLoop: a daily cloud-feeding habit that funds shelter animals, with three small models running live in the browser. Kaggle PetFinder.my — AI Fur Good submission.">
+<style>
+  :root{
+    --cream:#fff6e9; --paper:#fffdf8; --ink:#3d2b1f; --muted:#7a6552;
+    --orange:#e86a17; --orange-dark:#c6530a; --amber:#ffb340; --soft:#ffe7c7;
+    --line:#f0d9bd; --green:#5b8c3e; --red:#c2410c; --shadow:0 18px 45px rgba(146,84,20,.14);
+    --radius:24px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(700px 420px at 85% -80px, rgba(255,179,64,.35), transparent 65%),
+      radial-gradient(560px 380px at -120px 520px, rgba(232,106,23,.14), transparent 65%),
+      var(--cream);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{min-height:44px;cursor:pointer}
+  a{color:var(--orange-dark)}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 64px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.02em;font-size:1.05rem}
+  .brand-mark{width:40px;height:40px;border-radius:13px;background:var(--orange);display:grid;place-items:center;box-shadow:0 8px 18px rgba(232,106,23,.35);flex:0 0 auto}
+  .brand small{display:block;font-weight:650;color:var(--muted);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+  .pill{border:1px solid var(--line);background:rgba(255,253,248,.85);border-radius:999px;padding:9px 14px;font-size:.85rem;font-weight:700;color:var(--muted);white-space:nowrap}
+  .pill b{color:var(--orange-dark)}
+
+  /* ---------- hero / feeding loop ---------- */
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:stretch}
+  .hero-copy{padding:18px 4px 8px;display:flex;flex-direction:column;justify-content:center}
+  .eyebrow{color:var(--orange-dark);font-weight:850;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;margin:0 0 12px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.5rem,6vw,4.4rem);line-height:1.02;margin:0 0 16px;font-weight:700}
+  h1 em{color:var(--orange);font-style:italic}
+  .lede{font-size:1.13rem;line-height:1.6;color:#5d4633;margin:0 0 24px;max-width:34rem}
+  .lede b{color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+  .stat .num{font-size:1.55rem;font-weight:900;line-height:1.1}
+  .stat .num span{color:var(--orange)}
+  .stat .lab{font-size:.8rem;color:var(--muted);font-weight:650;margin-top:3px;line-height:1.35}
+  .stat.flash{animation:flash .7s ease}
+  @keyframes flash{0%{background:var(--soft);transform:scale(1.03)}100%{background:var(--paper);transform:scale(1)}}
+  .belly-row{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;margin-bottom:8px}
+  .belly-row span:last-child{color:var(--orange-dark)}
+  .meter{height:16px;background:#f3e2c8;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .meter>i{display:block;height:100%;width:35%;border-radius:999px;background:linear-gradient(90deg,var(--amber),var(--orange));transition:width .6s cubic-bezier(.22,1,.36,1)}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+  .btn-primary{
+    border:0;border-radius:16px;padding:15px 26px;font-weight:900;font-size:1.05rem;color:#fff;
+    background:linear-gradient(180deg,#f47b20,var(--orange));box-shadow:0 12px 24px rgba(232,106,23,.35);
+    transition:transform .15s ease, box-shadow .15s ease;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(232,106,23,.4)}
+  .btn-primary:active{transform:translateY(0) scale(.98)}
+  .btn-ghost{border:1.5px solid var(--orange);color:var(--orange-dark);background:transparent;border-radius:16px;padding:14px 22px;font-weight:850;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+  .btn-ghost:hover{background:var(--soft)}
+  .fineprint{font-size:.85rem;color:var(--muted);margin-top:14px;line-height:1.5}
+
+  .stage{position:relative;background:linear-gradient(180deg,#ffe9c9,#fff3df 70%);border:1px solid var(--line);border-radius:32px;box-shadow:var(--shadow);overflow:hidden;min-height:440px;display:flex;align-items:flex-end;justify-content:center;padding-top:104px}
+  .stage svg{width:min(94%,500px);height:auto;display:block}
+  .bubble{
+    position:absolute;top:20px;left:20px;right:20px;max-width:360px;background:var(--paper);
+    border:1.5px solid var(--line);border-radius:18px;padding:13px 16px;font-weight:750;line-height:1.45;
+    box-shadow:0 10px 24px rgba(146,84,20,.14);z-index:2;
+  }
+  .bubble::after{content:"";position:absolute;left:64px;bottom:-9px;width:16px;height:16px;background:var(--paper);border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);transform:rotate(45deg)}
+  .bubble .who{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--orange-dark);font-weight:900;margin-bottom:3px}
+  .heart{position:absolute;font-size:22px;color:var(--orange);pointer-events:none;animation:rise 1.1s ease-out forwards;z-index:3}
+  @keyframes rise{0%{opacity:0;transform:translateY(0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-110px) scale(1.25) rotate(14deg)}}
+  .tail{transform-origin:392px 392px;animation:sway 3.6s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-4deg)}}
+  .lid{transform-origin:center;transform-box:fill-box;animation:blink 5.2s infinite}
+  @keyframes blink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+
+  /* ---------- sections ---------- */
+  section{margin-top:48px}
+  .sec-head{max-width:48rem;margin-bottom:18px}
+  .sec-head h2{font-family:Georgia,serif;font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 8px;line-height:1.12}
+  .sec-head p{color:#5d4633;line-height:1.6;margin:0;font-size:1.02rem}
+  .sec-head p + p{margin-top:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 10px 28px rgba(146,84,20,.08)}
+  .card h3{margin:0 0 6px;font-size:1.18rem}
+  .card .sub{color:var(--muted);line-height:1.55;margin:0 0 18px;font-size:.95rem}
+  .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;background:#fff3df;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;color:#8a5a28;overflow-wrap:anywhere;line-height:1.55;margin-bottom:18px}
+  .honest{background:#f2f7ea;border:1px solid #d7e6c4;color:#3f6128;border-radius:14px;padding:12px 15px;line-height:1.55;font-size:.92rem;font-weight:650;margin:0 0 18px}
+
+  .slider-row{margin-bottom:14px}
+  .slider-row label{display:flex;justify-content:space-between;gap:12px;font-weight:750;margin-bottom:4px;font-size:.96rem}
+  .slider-row output{color:var(--orange-dark);font-weight:900;white-space:nowrap}
+  input[type=range]{width:100%;accent-color:var(--orange);height:32px;margin:0;cursor:pointer}
+  .prob{display:flex;align-items:center;gap:18px;background:#fff3df;border-radius:18px;padding:16px 18px;margin:8px 0 18px}
+  .prob .big{font-size:2.3rem;font-weight:950;color:var(--orange-dark);line-height:1;min-width:5.2rem}
+  .prob p{margin:0;color:#5d4633;line-height:1.5;font-size:.95rem}
+  .amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 16px}
+  .amounts.has20{grid-template-columns:repeat(4,1fr)}
+  .amt{position:relative;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:16px 6px 12px;font-weight:900;font-size:1.08rem;color:var(--ink);transition:border-color .15s,background .15s,transform .15s}
+  .amt:hover{border-color:var(--amber)}
+  .amt.selected{border-color:var(--orange);background:var(--soft);transform:translateY(-2px)}
+  .amt .badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--orange);color:#fff;font-size:.66rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 9px;white-space:nowrap;display:none}
+  .amt.recommended .badge{display:block}
+  .amt small{display:block;font-weight:650;color:var(--muted);font-size:.74rem;margin-top:3px}
+  .amt[hidden]{display:none}
+  .donate-btn{width:100%}
+  .note{font-size:.84rem;color:var(--muted);line-height:1.55;margin:14px 0 0}
+  .note b{color:#5d4633}
+
+  .risk-meter{height:14px;border-radius:999px;background:linear-gradient(90deg,#a7c98a,#ffb340 55%,#e0531f);position:relative;margin:10px 0 8px}
+  .risk-dot{position:absolute;top:50%;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--ink);transform:translate(-50%,-50%);transition:left .35s ease}
+  .band-scale{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted);font-weight:700;margin-bottom:14px}
+  .advice{border-radius:16px;padding:15px 17px;line-height:1.55;font-weight:700;background:#f2f7ea;color:#3f6128;border:1px solid #d7e6c4}
+  .advice.warn{background:#fff3df;color:#8a5a28;border-color:var(--line)}
+  .advice.hot{background:#fdeadd;color:#9a3a10;border-color:#f5c9a8}
+  .nudge-preview{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff;display:flex;gap:12px;align-items:flex-start;transition:opacity .25s ease}
+  .nudge-preview.dim{opacity:.45}
+  .nudge-preview .avatar{flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+  .nudge-preview b{display:block;margin-bottom:2px}
+  .nudge-preview p{margin:0;color:var(--muted);line-height:1.5;font-size:.93rem}
+
+  /* pets */
+  .pets{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .pet{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:relative;box-shadow:0 10px 28px rgba(146,84,20,.08);display:flex;flex-direction:column}
+  .pet.top{border-color:var(--orange);box-shadow:0 16px 34px rgba(232,106,23,.2)}
+  .rank{position:absolute;top:-13px;left:16px;background:var(--ink);color:#fff;font-weight:900;font-size:.78rem;border-radius:999px;padding:5px 12px;letter-spacing:.04em;z-index:1}
+  .pet.top .rank{background:var(--orange)}
+  .pet .face{height:104px;border-radius:18px;display:grid;place-items:center;margin:8px 0 14px}
+  .pet h3{margin:0 0 2px;font-size:1.15rem}
+  .pet .meta{color:var(--muted);font-size:.88rem;font-weight:650;margin-bottom:10px;line-height:1.45}
+  .pet .story{color:#5d4633;line-height:1.55;font-size:.93rem;margin:0 0 14px}
+  .score-row{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:.88rem;margin-bottom:6px}
+  .score-row span:last-child{color:var(--orange-dark);white-space:nowrap}
+  .scorebar{height:10px;background:#f3e2c8;border-radius:999px;overflow:hidden;margin-bottom:12px}
+  .scorebar>i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--orange));border-radius:999px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px}
+  .chip{font-size:.76rem;font-weight:750;border:1px solid var(--line);background:#fff8ec;color:#6b5138;border-radius:999px;padding:4px 9px;line-height:1.3}
+  .chip.no{opacity:.55;text-decoration:line-through}
+  .view-btn{margin-top:auto;width:100%;border:1.5px solid var(--orange);background:transparent;color:var(--orange-dark);border-radius:14px;padding:11px 16px;font-weight:850}
+  .view-btn:hover{background:var(--soft)}
+  .view-btn.viewed{background:var(--soft)}
+
+  /* loop */
+  .loop{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .step{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .step .n{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--orange-dark);font-weight:950;display:grid;place-items:center;font-size:1.05rem;margin-bottom:12px}
+  .step h3{margin:0 0 6px;font-size:1.05rem}
+  .step p{margin:0;color:#5d4633;line-height:1.55;font-size:.94rem}
+
+  /* money path */
+  .money{background:var(--ink);color:#ffe9c9;border-radius:32px;padding:34px;box-shadow:var(--shadow)}
+  .money h2{font-family:Georgia,serif;font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 12px;line-height:1.12;color:#fff}
+  .money .money-statement{font-size:1.08rem;line-height:1.65;margin:0 0 8px;max-width:52rem}
+  .money .money-statement b{color:var(--amber)}
+  .money-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}
+  .money-step{border:1px solid rgba(255,233,201,.25);border-radius:18px;padding:18px}
+  .money-step .who{color:var(--amber);font-weight:900;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+  .money-step p{margin:0;line-height:1.55;color:#e8d5bd;font-size:.94rem}
+  .money-actions{display:flex;gap:12px;flex-wrap:wrap}
+  .money .btn-ghost{border-color:var(--amber);color:var(--amber)}
+  .money .btn-ghost:hover{background:rgba(255,179,64,.14)}
+  .money .fineprint{color:#cbb694}
+
+  /* cost */
+  .cost-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .cost{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .cost .num{font-family:Georgia,serif;font-size:2.6rem;line-height:1;color:var(--ink)}
+  .cost .num span{color:var(--orange)}
+  .cost h3{margin:12px 0 6px;font-size:1.05rem}
+  .cost p{margin:0;line-height:1.55;color:#5d4633;font-size:.94rem}
+  .assumptions{margin-top:16px}
+  .assumptions ul{margin:10px 0 0;padding-left:20px;line-height:1.65;color:#5d4633}
+  details.card{margin-top:16px}
+  details summary{cursor:pointer;font-weight:900;font-size:1.02rem;min-height:44px;display:flex;align-items:center}
+  details .model-list{line-height:1.65;color:#5d4633;margin:8px 0 0;padding-left:20px}
+  details .model-list code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82em;background:#fff3df;border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+
+  footer{margin-top:52px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);line-height:1.65;font-size:.92rem}
+  footer b{color:var(--ink)}
+  footer p{margin:0 0 10px}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,140%);background:var(--ink);color:#fff;border-radius:16px;padding:15px 20px;
+    font-weight:750;line-height:1.45;box-shadow:0 18px 40px rgba(61,43,31,.35);z-index:50;max-width:min(92vw,480px);
+    transition:transform .45s cubic-bezier(.22,1,.36,1);text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  .toast b{color:var(--amber)}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr}
+    .stage{min-height:0;order:-1;flex-direction:column;align-items:center;justify-content:flex-start;padding:16px 16px 0}
+    .bubble{position:relative;top:auto;left:auto;right:auto;max-width:none;width:100%;margin-bottom:4px}
+    .stage svg{width:min(92%,420px)}
+    .grid2{grid-template-columns:1fr}
+    .pets{grid-template-columns:1fr 1fr}
+    .loop{grid-template-columns:1fr 1fr}
+    .cost-grid,.money-steps{grid-template-columns:1fr}
+    .money{padding:26px 22px}
+  }
+  @media (max-width:540px){
+    .wrap{padding:20px 16px 56px}
+    .pill{display:none}
+    .stats{grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .stat{padding:11px 12px}
+    .stat .num{font-size:1.18rem}
+    .stat .lab{font-size:.72rem}
+    .pets{grid-template-columns:1fr}
+    .loop{grid-template-columns:1fr}
+    .amounts{grid-template-columns:repeat(3,1fr);gap:8px}
+    .amounts.has20{grid-template-columns:1fr 1fr;gap:12px}
+    .amt{font-size:1rem}
+    .stage{padding:14px 14px 0}
+    .card{padding:20px}
+    .prob .big{font-size:1.9rem;min-width:4.4rem}
+    .money-actions .btn-primary,.money-actions .btn-ghost{width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .tail,.lid,.heart{animation:none}
+    *{transition:none!important}
+  }
+  .live-stats{margin-top:14px;border:1px dashed var(--line);background:rgba(255,253,248,.75);border-radius:14px;padding:10px 14px;font-size:.88rem;font-weight:700;color:var(--muted);line-height:1.5}
+  .live-stats b{color:var(--orange-dark)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.2" cy="10.5" r="2.1"/><circle cx="9" cy="7.2" r="2.3"/><circle cx="15" cy="7.2" r="2.3"/><circle cx="18.8" cy="10.5" r="2.1"/></svg>
+      </span>
+      <span>PawLoop<small>Feed Kitty · Fund a Shelter</small></span>
+    </div>
+    <div class="pill">Kaggle <b>PetFinder.my — AI Fur Good</b> submission demo</div>
+  </div>
+
+  <!-- ============ HERO / FEEDING LOOP ============ -->
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">A daily habit that fills real bowls</p>
+      <h1>Feed Kitty.<br><em>Fund a shelter.</em></h1>
+      <p class="lede">Kitty is a real cat with one job: supervising. Every day you come back to feed her, <b>RM3 leaves the donation pool and becomes a shelter meal</b> — while three small models, running live in your browser, decide <b>who to feature, how much to ask, and when to nudge</b>.</p>
+
+      <div class="stats">
+        <div class="stat" id="statPool">
+          <div class="num">RM<span id="poolNum">24</span></div>
+          <div class="lab">in the donation pool</div>
+        </div>
+        <div class="stat" id="statMeals">
+          <div class="num"><span id="mealsNum">18</span></div>
+          <div class="lab">shelter meals funded today</div>
+        </div>
+        <div class="stat" id="statStreak">
+          <div class="num"><span id="streakNum">6</span>-day</div>
+          <div class="lab">feeding streak — Kitty notices</div>
+        </div>
+      </div>
+
+      <div class="belly-row"><span>Kitty's belly</span><span id="bellyPct">35% full</span></div>
+      <div class="meter" role="progressbar" aria-label="Kitty's belly" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" id="bellyMeter"><i id="bellyFill"></i></div>
+
+      <div class="hero-actions">
+        <button class="btn-primary" id="feedBtn" type="button">Feed Kitty · RM3 from the pool</button>
+        <a class="btn-ghost" href="#donate">Refill the pool ↓</a>
+      </div>
+      <p class="fineprint">Each feeding deducts <b>RM3 from the pool</b> and funds one meal for one animal waiting for a home. Your first feeding today extends the streak. When the pool runs dry, the donation flow below refills it. Kitty, as chief supervisor, takes her cut in chicken sausage.</p>
+      <div class="live-stats" id="liveStats" aria-live="polite">
+        <span id="liveStatsText">Be the first feeder — live community counts will appear here once PawLoop is deployed.</span>
+        <span id="liveFeedCount" hidden></span>
+        <span id="liveVisitorCount" hidden></span>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="bubble" aria-live="polite">
+        <span class="who">Kitty · Chief Supervisor</span>
+        <span id="kittyLine">You're late. The bowl is empty, the shelter cats are waiting, and I have not been consulted. Feed me first — then we talk.</span>
+      </div>
+
+      <!-- Kitty in her original look: white/silver coat, large yellow-green eyes, natural patch beside her mouth -->
+      <svg viewBox="0 0 520 470" role="img" aria-label="Kitty, a white and silver cat with large yellow-green eyes and a patch of darker fur beside her mouth, sitting upright like a supervisor next to her food bowl">
+        <circle cx="260" cy="215" r="178" fill="#ffdfae"/>
+        <circle cx="260" cy="215" r="178" fill="none" stroke="#f5c97e" stroke-width="2" stroke-dasharray="3 9"/>
+        <ellipse cx="260" cy="438" rx="196" ry="20" fill="#f3d3a1"/>
+
+        <!-- tail -->
+        <g class="tail">
+          <path d="M368 402 C448 402 478 352 452 300 C440 276 414 268 402 284 C392 297 404 312 414 326 C432 352 414 378 366 378 Z" fill="#e9e4da"/>
+          <path d="M430 292 q16 10 18 30 M446 330 q-2 20 -16 32" stroke="#b9b2a4" stroke-width="7" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- body -->
+        <path d="M260 196 C188 196 148 268 146 348 C145 404 178 434 260 434 C342 434 375 404 374 348 C372 268 332 196 260 196 Z" fill="#f8f4ec"/>
+        <path d="M374 348 C372 268 332 196 260 196 C318 210 348 282 346 356 C345 404 322 428 284 433 C340 431 375 402 374 348 Z" fill="#e6e0d3"/>
+        <path d="M260 252 C226 252 206 300 206 352 C206 402 228 428 260 428 C292 428 314 402 314 352 C314 300 294 252 260 252 Z" fill="#fffdf8"/>
+        <!-- silver tabby shading on flanks -->
+        <path d="M168 300 q18 8 30 4 M164 340 q20 8 34 2 M352 300 q-18 8 -30 4 M356 340 q-20 8 -34 2" stroke="#c9c2b2" stroke-width="7" fill="none" stroke-linecap="round"/>
+
+        <!-- front legs + paws -->
+        <path d="M222 340 L220 420 q0 14 16 14 l14 0 q12 0 11-14 L256 340 Z" fill="#f3eee3"/>
+        <path d="M298 340 L300 420 q0 14 -16 14 l-14 0 q-12 0 -11-14 L264 340 Z" fill="#efe9db"/>
+        <path d="M228 420 v10 M242 420 v10 M278 420 v10 M292 420 v10" stroke="#c9c2b2" stroke-width="3.5" stroke-linecap="round"/>
+
+        <!-- ears -->
+        <path d="M176 128 L158 34 L248 84 Z" fill="#f1ebdf"/>
+        <path d="M344 128 L362 34 L272 84 Z" fill="#ece5d6"/>
+        <path d="M182 112 L172 56 L226 88 Z" fill="#e8b7a4"/>
+        <path d="M338 112 L348 56 L294 88 Z" fill="#e2ab97"/>
+        <path d="M176 128 L158 34 L248 84" fill="none" stroke="#cfc7b4" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M344 128 L362 34 L272 84" fill="none" stroke="#c6bda8" stroke-width="4" stroke-linejoin="round"/>
+
+        <!-- head -->
+        <ellipse cx="260" cy="168" rx="108" ry="92" fill="#faf6ee"/>
+        <path d="M352 118 C368 146 368 196 346 228 C362 196 362 148 344 116 Z" fill="#e9e2d2"/>
+        <!-- silver forehead tabby marks -->
+        <path d="M228 92 q4 20 -2 34 M260 86 v38 M292 92 q-4 20 2 34" stroke="#bdb4a0" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M166 168 q20 4 32 14 M354 168 q-20 4 -32 14" stroke="#cdc4ae" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+        <!-- muzzle + the natural patch beside her mouth -->
+        <ellipse cx="260" cy="216" rx="52" ry="36" fill="#fffdf8"/>
+        <path d="M284 200 C300 192 318 200 320 216 C322 232 310 246 294 245 C280 244 272 232 275 218 C277 209 278 204 284 200 Z" fill="#c2a37e" opacity=".9"/>
+        <path d="M290 208 C300 203 310 208 311 218" stroke="#a4835e" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+        <!-- large yellow-green eyes -->
+        <g>
+          <path d="M176 162 Q206 132 238 162 Q206 188 176 162 Z" fill="#fff"/>
+          <circle cx="207" cy="161" r="21" fill="#b7c33a"/>
+          <circle cx="207" cy="161" r="21" fill="none" stroke="#7d8c1e" stroke-width="3"/>
+          <ellipse cx="207" cy="161" rx="6.5" ry="16" fill="#26231c"/>
+          <circle cx="199" cy="152" r="5" fill="#fff"/>
+          <path class="lid" d="M176 162 Q206 132 238 162 Q206 188 176 162 Z" fill="#e9e2d2"/>
+          <path d="M176 162 Q206 132 238 162" fill="none" stroke="#8a7f68" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g>
+          <path d="M282 162 Q314 132 344 162 Q314 188 282 162 Z" fill="#fff"/>
+          <circle cx="313" cy="161" r="21" fill="#b7c33a"/>
+          <circle cx="313" cy="161" r="21" fill="none" stroke="#7d8c1e" stroke-width="3"/>
+          <ellipse cx="313" cy="161" rx="6.5" ry="16" fill="#26231c"/>
+          <circle cx="305" cy="152" r="5" fill="#fff"/>
+          <path class="lid" d="M282 162 Q314 132 344 162 Q314 188 282 162 Z" fill="#e9e2d2"/>
+          <path d="M282 162 Q314 132 344 162" fill="none" stroke="#8a7f68" stroke-width="4" stroke-linecap="round"/>
+        </g>
+
+        <!-- nose + mouth -->
+        <path d="M248 202 Q260 196 272 202 Q268 214 260 215 Q252 214 248 202 Z" fill="#c98a76"/>
+        <path d="M260 215 v8 M260 223 q-10 10 -22 4 M260 223 q10 10 22 4" stroke="#8a6a55" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+        <!-- whiskers -->
+        <g stroke="#d8cfba" stroke-width="3.5" stroke-linecap="round">
+          <path d="M196 206 L118 192"/><path d="M196 220 L122 222"/><path d="M198 234 L132 252"/>
+          <path d="M324 206 L402 192"/><path d="M324 220 L398 222"/><path d="M322 234 L388 252"/>
+        </g>
+
+        <!-- bowl with a chicken sausage -->
+        <g>
+          <path d="M96 404 h128 l-14 34 q-3 8 -12 8 h-76 q-9 0 -12-8 Z" fill="#e86a17"/>
+          <path d="M96 404 h128 l-4 10 H100 Z" fill="#c6530a"/>
+          <ellipse cx="160" cy="404" rx="64" ry="10" fill="#ffb340"/>
+          <rect x="118" y="382" width="76" height="20" rx="10" transform="rotate(-14 156 392)" fill="#d98a5f"/>
+          <path d="M132 378 q6 8 2 16 M156 372 q6 8 2 16 M180 366 q6 8 2 16" stroke="#b96f45" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(-14 156 392)"/>
+          <circle cx="160" cy="426" r="7" fill="#fff3df"/>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <!-- ============ THE LOOP ============ -->
+  <section aria-labelledby="loop-h">
+    <div class="sec-head">
+      <h2 id="loop-h">The loop, in four beats</h2>
+      <p>Most fundraising pages ask once and hope. PawLoop builds a daily habit first — the ask arrives inside a ritual people already enjoy, sized by a model, and every ringgit is shown as a meal with a name attached.</p>
+    </div>
+    <div class="loop">
+      <div class="step"><div class="n">1</div><h3>Play</h3><p>Feed Kitty in ten seconds. Each feed deducts RM3 from the pool; streaks and her running commentary give people a reason to return tomorrow.</p></div>
+      <div class="step"><div class="n">2</div><h3>Spotlight</h3><p>A model trained on real PetFinder.my listings ranks who gets featured — boosting overlooked animals, not just the cutest kitten.</p></div>
+      <div class="step"><div class="n">3</div><h3>Ask</h3><p>A donation-intent model reads session behaviour and suggests RM3, RM5 or RM10 — RM20 only when intent is very high. The donor can always override.</p></div>
+      <div class="step"><div class="n">4</div><h3>Retain</h3><p>A churn model decides whether a “your cat is hungry” reminder is sent — only in a middle risk band, so supporters are nudged, never spammed.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SPOTLIGHT PETS ============ -->
+  <section aria-labelledby="pets-h">
+    <div class="sec-head">
+      <h2 id="pets-h">Who gets featured today?</h2>
+      <p>Shelter feeds usually surface the youngest, cutest listing first — and the senior dog waits another month. PawLoop ranks demo adoptable pets by a <b>spotlight score</b> that deliberately boosts animals the model expects to be adopted slowly <i>and</i> who have already waited a long time.</p>
+      <p><b>Pet model trained on real PetFinder.my 2019 data (14,993 listings), test AUC 0.688 for adoption within 30 days</b> — a compact gradient-boosting model (60 small trees, 36 listing + description-text features, 42 KB JSON) running in-browser. The six pets below are fictional demo listings with realistic feature values; every probability is computed live in your browser by the embedded trees.</p>
+    </div>
+    <div class="formula">raw = 0.010672 + 0.08 × Σ leaf values of 60 trees &nbsp;·&nbsp; p_fast_adoption = sigmoid(1.197889 × raw − 0.004055) &nbsp;·&nbsp; spotlight = 0.6 × (1 − p_fast_adoption) + 0.4 × min(days_waiting / 180, 1)</div>
+    <div class="pets" id="petsGrid"></div>
+    <p class="note" style="margin-top:16px">Notice who wins: not the kitten. <b>Ah Boy</b>, nine years old and waiting 214 days, has the lowest predicted chance of fast adoption — so he becomes <b>Today's spotlight</b>, exactly the animal a “cutest first” feed would bury. Tap <b>View profile</b> on any pet: pet views are one of the session signals the donation model reads below.</p>
+  </section>
+
+  <!-- ============ DONATE + CHURN ============ -->
+  <section id="donate" aria-labelledby="donate-h">
+    <div class="sec-head">
+      <h2 id="donate-h">The ask, and the nudge — computed live</h2>
+      <p>Both panels run the retrained logistic models in your browser: standardize each feature with its training mean/std, dot with the weights, add the bias, apply the sigmoid. Feeding Kitty, viewing pets and topping up the pool update the donation inputs in real time; the sliders let you simulate other visitors.</p>
+      <p class="honest" style="margin-top:14px">Donation &amp; churn models are trained on transparently labelled synthetic behaviour data — no public donor labels exist yet.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>How much to ask?</h3>
+        <p class="sub">The donation-intent model reads the visitor's session behaviour and highlights the amount they are most likely to give — a gentle RM3 for the curious, RM10 for the committed, RM20 only when intent is very high.</p>
+        <div class="formula">donation_intent: [session_minutes, feeds_today, pet_views, past_donations, streak_days] → sigmoid(bias + Σ w·z)</div>
+
+        <div class="slider-row">
+          <label for="sessionSlider">Session minutes <output id="sessionOut">6 min</output></label>
+          <input type="range" id="sessionSlider" min="0" max="30" step="1" value="6">
+        </div>
+        <div class="slider-row">
+          <label for="feedsSlider">Feeds today <output id="feedsOut">2</output></label>
+          <input type="range" id="feedsSlider" min="0" max="10" step="1" value="2">
+        </div>
+        <div class="slider-row">
+          <label for="viewsSlider">Pet views <output id="viewsOut">3</output></label>
+          <input type="range" id="viewsSlider" min="0" max="15" step="1" value="3">
+        </div>
+        <div class="slider-row">
+          <label for="pastSlider">Past donations <output id="pastOut">1</output></label>
+          <input type="range" id="pastSlider" min="0" max="8" step="1" value="1">
+        </div>
+        <div class="slider-row">
+          <label for="streakSlider">Streak days <output id="streakOut">6 days</output></label>
+          <input type="range" id="streakSlider" min="0" max="30" step="1" value="6">
+        </div>
+
+        <div class="prob">
+          <div class="big" id="intentNum">19%</div>
+          <p id="intentText">predicted donation intent for this visitor right now. The highlighted amount follows the probability.</p>
+        </div>
+
+        <div class="amounts" id="amounts" role="group" aria-label="Donation amount options">
+          <button type="button" class="amt" data-amt="3"><span class="badge">Model pick</span>RM3<small>1 meal</small></button>
+          <button type="button" class="amt" data-amt="5"><span class="badge">Model pick</span>RM5<small>1 meal + change</small></button>
+          <button type="button" class="amt" data-amt="10"><span class="badge">Model pick</span>RM10<small>3 meals</small></button>
+          <button type="button" class="amt" data-amt="20" id="amt20" hidden><span class="badge">Model pick</span>RM20<small>6 meals</small></button>
+        </div>
+
+        <button type="button" class="btn-primary donate-btn" id="donateBtn">Demo top-up: add RM5 to the demo pool</button>
+        <p class="note" id="overrideNote"><b>Demo top-up only</b> — this refills the demo pool on this page; no real money moves. Thresholds: intent &lt;15% → RM3, 15–35% → RM5, 35–65% → RM10, ≥65% → RM20 appears. Tap another amount any time to override the model — the donor always has the final word.</p>
+      </div>
+
+      <div class="card">
+        <h3>When to nudge?</h3>
+        <p class="sub">The churn model estimates the risk a supporter disappears within 7 days. A “your cat is hungry” reminder is sent <b>only when risk sits in a middle band (35–75%)</b> — below it, messaging would be spam; above it, the habit is likely gone and PawLoop stays quiet rather than nagging.</p>
+        <div class="formula">churn_7d: [days_since_visit, streak_days, feeds_total, notifications_ignored] → sigmoid(bias + Σ w·z)</div>
+
+        <div class="slider-row">
+          <label for="churnDaysSlider">Days since last visit <output id="churnDaysOut">5 days</output></label>
+          <input type="range" id="churnDaysSlider" min="0" max="21" step="1" value="5">
+        </div>
+        <div class="slider-row">
+          <label for="churnStreakSlider">Streak days <output id="churnStreakOut">6 days</output></label>
+          <input type="range" id="churnStreakSlider" min="0" max="30" step="1" value="6">
+        </div>
+        <div class="slider-row">
+          <label for="churnFeedsSlider">Feeds total (all time) <output id="churnFeedsOut">30</output></label>
+          <input type="range" id="churnFeedsSlider" min="0" max="120" step="1" value="30">
+        </div>
+        <div class="slider-row">
+          <label for="churnNotifSlider">Notifications ignored <output id="churnNotifOut">1</output></label>
+          <input type="range" id="churnNotifSlider" min="0" max="5" step="1" value="1">
+        </div>
+
+        <div class="prob">
+          <div class="big" id="churnNum">37%</div>
+          <p>predicted churn risk over the next 7 days for a supporter with this history.</p>
+        </div>
+        <div class="risk-meter" aria-hidden="true"><div class="risk-dot" id="riskDot" style="left:37%"></div></div>
+        <div class="band-scale" aria-hidden="true"><span>0% · healthy</span><span>35–75% · reminder band</span><span>100% · gone</span></div>
+        <div class="advice warn" id="churnAdvice" aria-live="polite"></div>
+
+        <div class="nudge-preview" id="nudgePreview">
+          <span class="avatar" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#e86a17"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.2" cy="10.5" r="2.1"/><circle cx="9" cy="7.2" r="2.3"/><circle cx="15" cy="7.2" r="2.3"/><circle cx="18.8" cy="10.5" r="2.1"/></svg>
+          </span>
+          <div>
+            <b>PawLoop · reminder</b>
+            <p>“Your cat is hungry. Ah Boy has waited 214 days — today's feeding covers his dinner, and your streak misses you.”</p>
+          </div>
+        </div>
+        <p class="note">One message, only inside the band, always naming a real animal and a real meal. That restraint is the retention strategy.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MONEY PATH ============ -->
+  <section aria-labelledby="money-h">
+    <div class="money">
+      <h2 id="money-h">Where the money goes</h2>
+      <p class="money-statement"><b>Demo: no real money is collected here. Production: donors pay through PetFinder.my's own payment channels; funds go directly to PetFinder.my / shelters. PawLoop never holds funds.</b></p>
+      <div class="money-steps">
+        <div class="money-step"><div class="who">1 · Donor</div><p>Chooses an amount in PawLoop — model-suggested, always overridable — then completes payment on PetFinder.my's own checkout.</p></div>
+        <div class="money-step"><div class="who">2 · PetFinder.my</div><p>Processes the payment through its existing channels and records the donation against the shelter or campaign.</p></div>
+        <div class="money-step"><div class="who">3 · Shelter</div><p>Receives funds directly from PetFinder.my and spends them on food and vet care. PawLoop only mirrors the pool balance for display.</p></div>
+      </div>
+      <div class="money-actions">
+        <a class="btn-primary" href="https://www.petfinder.my/" target="_blank" rel="noopener noreferrer">Donate via PetFinder.my (production path)</a>
+        <button type="button" class="btn-ghost" id="demoTopUpBtn">Demo top-up +RM10 (demo pool only)</button>
+      </div>
+      <p class="fineprint">The production button opens PetFinder.my, where real donations are handled by their payment channels. The demo top-up button only refills the pool counter on this page so you can keep feeding Kitty — it collects nothing.</p>
+    </div>
+  </section>
+
+  <!-- ============ COST ============ -->
+  <section aria-labelledby="cost-h">
+    <div class="sec-head">
+      <h2 id="cost-h">Built for shelters that can't afford software</h2>
+      <p>The brief asks for a system small rescuers can actually run. PawLoop is one static page plus free-tier hosting, and every model runs on the visitor's own device.</p>
+    </div>
+    <div class="cost-grid">
+      <div class="cost"><div class="num">≈$<span>0</span></div><h3>Per 1,000 users, all-in</h3><p>Static page + in-browser inference on the Cloudflare free tier. No servers to patch, no database to back up, no inference bill.</p></div>
+      <div class="cost"><div class="num">$<span>0</span></div><h3>Inference, forever</h3><p>The pet model is 60 small trees (42 KB of JSON); the other two are logistic regressions. All run in the browser — no GPU, no per-request API cost, works after first load.</p></div>
+      <div class="cost"><div class="num">~100<span>%</span></div><h3>Reaches food &amp; vet care</h3><p>With near-zero operating cost and payments on PetFinder.my's rails, donations go to meals and medicine — not to keeping the tool alive.</p></div>
+    </div>
+    <div class="card assumptions">
+      <h3>Cost assumptions</h3>
+      <ul>
+        <li><b>Hosting:</b> a single static HTML file (tens of KB, no build step) served from Cloudflare's free tier; 1,000 users × a few page views each sits far inside free-tier request and bandwidth allowances.</li>
+        <li><b>Inference:</b> the pet model's 60 trees (42 KB JSON) and the other models' coefficients are embedded in the page; predictions are computed client-side, so marginal cost per prediction is $0.</li>
+        <li><b>State:</b> this demo keeps pool/streak in page memory. Production would persist pool and streak counters in a free-tier key-value store with batched, aggregated writes — still ≈$0 at 1,000-user scale, with a paid tier only needed well beyond it.</li>
+        <li><b>Payments:</b> handled by PetFinder.my's existing channels, so PawLoop carries no payment-processing infrastructure or compliance cost.</li>
+      </ul>
+    </div>
+
+    <details class="card">
+      <summary>Under the hood: the three models</summary>
+      <ul class="model-list">
+        <li><b>pet_fast_adoption</b> — compact gradient-boosting model (60 small trees, 36 listing + description-text features, 42 KB JSON) running in-browser (<code>log_age_months, is_dog, is_male, maturity_size, fur_length, vaccinated, dewormed, sterilized, healthy, quantity, log_fee, photo_amt, has_video, desc_words_log, has_name, mixed_breed, color_count, avg_word_len, upper_ratio, exclaim_log, sentence_log, avg_sentence_len, pos_log, health_log, urgency_log, neg_log, contact_log, has_digit, has_age_number, young_log, senior_log, trained_log, free_word, name_in_desc, digit_count_log, desc_chars_log</code>), trained on real PetFinder.my 2019 data (14,993 listings); test AUC 0.688 (0.6877) for adoption within 30 days, Platt-calibrated. Spotlight score blends <code>1 − p_fast_adoption</code> with waiting time so overlooked animals surface first.</li>
+        <li><b>donation_intent</b> — logistic regression on session behaviour (<code>session_minutes, feeds_today, pet_views, past_donations, streak_days</code>), trained on transparently labelled synthetic behaviour data; maps intent probability to a suggested amount (RM3 / RM5 / RM10, RM20 only at very high intent).</li>
+        <li><b>churn_7d</b> — logistic regression on (<code>days_since_visit, streak_days, feeds_total, notifications_ignored</code>), also synthetic-trained; a reminder is sent only when predicted risk is in the 35–75% middle band.</li>
+        <li>Inference in this page: the pet model sums its 60 trees (<code>raw = 0.010672 + 0.08 × Σ leaf values; p_fast = sigmoid(1.197889 × raw − 0.004055)</code>), while donation and churn use <code>p = sigmoid(bias + Σ w_i · (x_i − mean_i) / std_i)</code> — all embedded exactly in the source; open “view source” and check.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ============ TRANSPARENCY FOOTER ============ -->
+  <footer>
+    <p><b>Transparency.</b> Pet model: trained on real PetFinder.my 2019 data (14,993 listings, via the Zenodo mirror of the PetFinder.my adoption dataset), test AUC 0.688 for adoption within 30 days. Donation &amp; churn models: trained on transparently labelled synthetic behaviour data — no public donor labels exist yet; they stand in for models that would be retrained on real, consented engagement data before production use. The six spotlight pets, pool balance and streak on this page are demo values; no real donations are collected here, and production donations would flow through PetFinder.my's own payment channels directly to PetFinder.my / shelters.</p>
+    <p><b>PawLoop</b> — submission demo for the Kaggle <a href="https://www.kaggle.com/competitions/petfinder-ai-fur-good/" target="_blank" rel="noopener noreferrer">PetFinder.my — AI Fur Good</a> competition. Kitty is real: white/silver coat, large yellow-green eyes, the patch beside her mouth is a natural marking, and the chicken sausage is non-negotiable. She remains chief supervisor.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  function sigmoid(x){ return 1 / (1 + Math.exp(-x)); }
+  function clip(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); }
+
+  /* ===== Embedded models (exact) =====
+     Pet model v2: compact gradient-boosting trees (see PET_MODEL_V2).
+     Donation & churn: logistic regression — standardize with mean/std,
+     dot with weights, add bias, sigmoid. */
+  /* Pet model v2 — gradient boosting, 60 trees, 36 features, trained on
+     real PetFinder.my 2019 data (14,993 listings); test AUC 0.6877.
+     Node format: [feature_index, threshold, left, right, leaf_value];
+     feature_index -1 = leaf, else go left iff x[feature] <= threshold.
+     raw = initLogit + learningRate * sum of leaf values reached;
+     p_fast = sigmoid(plattA * raw + plattB). */
+  var PET_MODEL_V2 = {
+    initLogit: 0.010672,
+    learningRate: 0.08,
+    plattA: 1.197889,
+    plattB: -0.004055,
+    wordlists: {"positive":["cute","adorable","love","lovely","playful","friendly","gentle","sweet","happy","active","affectionate","cuddly","smart","intelligent","obedient","loyal","calm","quiet","good","beautiful","pretty","handsome","charming","cheerful","energetic","curious","brave","confident","social","loving","kind","wonderful","amazing","perfect","gorgeous","fluffy","soft"],"health":["vaccinated","dewormed","healthy","vet","veterinary","sterilized","neutered","spayed","checked","treated","recovered","medicine","clinic","doctor"],"urgency":["urgent","please","help","rescue","rescued","abandoned","dumped","stray","homeless","need","needs","looking","adopt","adoption","home","forever","asap","immediately"],"negative":["shy","scared","afraid","injured","sick","ill","blind","deaf","disabled","weak","thin","hungry","suffering","died","dead","passed","infection","wound","broken"],"contact":["call","whatsapp","sms","phone","contact","pm","message","interested"],"young":["kitten","kittens","puppy","puppies","baby","babies","young","little","small","tiny","newborn"],"senior":["old","senior","elderly","aged"],"trained":["trained","litter","toilet","potty","obedient","house","leash","harness"]},
+    trees: [[[0,1.497866,1,16,0],[1,0.5,2,9,0],[9,1.5,3,6,0],[11,0.5,4,5,0],[-1,0,-1,-1,-0.639262],[-1,0,-1,-1,0.81147],[11,0.5,7,8,0],[-1,0,-1,-1,-1.530716],[-1,0,-1,-1,0.270037],[2,0.5,10,13,0],[18,0.010118,11,12,0],[-1,0,-1,-1,-0.687857],[-1,0,-1,-1,-0.021059],[9,2.5,14,15,0],[-1,0,-1,-1,0.442484],[-1,0,-1,-1,-0.677358],[4,2.5,17,24,0],[3,1.5,18,21,0],[13,3.597218,19,20,0],[-1,0,-1,-1,-0.431396],[-1,0,-1,-1,0.161006],[0,1.868835,22,23,0],[-1,0,-1,-1,-0.156897],[-1,0,-1,-1,-0.66626],[11,7.5,25,28,0],[0,3.583133,26,27,0],[-1,0,-1,-1,0.611752],[-1,0,-1,-1,-0.042419],[-1,0,-1,-1,-1.101612]],[[0,1.497866,1,16,0],[1,0.5,2,9,0],[11,0.5,3,6,0],[16,2.5,4,5,0],[-1,0,-1,-1,-0.610224],[-1,0,-1,-1,-1.762976],[9,2.5,7,8,0],[-1,0,-1,-1,0.703883],[-1,0,-1,-1,0.173834],[2,0.5,10,13,0],[0,1.242453,11,12,0],[-1,0,-1,-1,0.037118],[-1,0,-1,-1,-0.3525],[0,1.242453,14,15,0],[-1,0,-1,-1,0.563458],[-1,0,-1,-1,0.125013],[4,2.5,17,24,0],[3,1.5,18,21,0],[0,2.917405,19,20,0],[-1,0,-1,-1,-0.337737],[-1,0,-1,-1,0.34542],[0,2.35024,22,23,0],[-1,0,-1,-1,-0.267745],[-1,0,-1,-1,-0.642133],[17,4.870833,25,28,0],[21,12.309091,26,27,0],[-1,0,-1,-1,0.780432],[-1,0,-1,-1,0.114429],[18,0.044089,29,30,0],[-1,0,-1,-1,0.223299],[-1,0,-1,-1,-0.957831]],[[0,1.242453,1,16,0],[9,4.5,2,9,0],[1,0.5,3,6,0],[11,0.5,4,5,0],[-1,0,-1,-1,-0.818597],[-1,0,-1,-1,0.669781],[4,1.5,7,8,0],[-1,0,-1,-1,0.126118],[-1,0,-1,-1,0.469647],[22,0.346574,10,13,0],[35,4.337099,11,12,0],[-1,0,-1,-1,-0.708025],[-1,0,-1,-1,0.258311],[15,0.5,14,15,0],[-1,0,-1,-1,-0.78257],[-1,0,-1,-1,0.175461],[7,0.5,17,24,0],[4,2.5,18,21,0],[11,0.5,19,20,0],[-1,0,-1,-1,-1.15875],[-1,0,-1,-1,-0.124472],[18,0.032298,22,23,0],[-1,0,-1,-1,0.816809],[-1,0,-1,-1,0.150958],[3,1.5,25,28,0],[0,1.700599,26,27,0],[-1,0,-1,-1,-0.935659],[-1,0,-1,-1,0.040609],[4,1.5,29,30,0],[-1,0,-1,-1,-0.830535],[-1,0,-1,-1,-0.461728]],[[0,1.497866,1,16,0],[1,0.5,2,9,0],[9,3.5,3,6,0],[0,1.242453,4,5,0],[-1,0,-1,-1,0.680337],[-1,0,-1,-1,0.303155],[20,1.868835,7,8,0],[-1,0,-1,-1,-0.464842],[-1,0,-1,-1,0.380118],[2,0.5,10,13,0],[35,4.808103,11,12,0],[-1,0,-1,-1,-0.238879],[-1,0,-1,-1,0.103743],[18,0.102229,14,15,0],[-1,0,-1,-1,0.256196],[-1,0,-1,-1,0.894718],[4,2.5,17,24,0],[7,0.5,18,21,0],[35,5.244385,19,20,0],[-1,0,-1,-1,-0.452752],[-1,0,-1,-1,-0.089643],[3,1.5,22,23,0],[-1,0,-1,-1,-0.145177],[-1,0,-1,-1,-0.656727],[18,0.025263,25,28,0],[21,8.6125,26,27,0],[-1,0,-1,-1,1.470183],[-1,0,-1,-1,0.419367],[17,4.821207,29,30,0],[-1,0,-1,-1,0.200337],[-1,0,-1,-1,-1.036088]],[[0,1.497866,1,16,0],[1,0.5,2,9,0],[9,1.5,3,6,0],[11,10.5,4,5,0],[-1,0,-1,-1,0.654341],[-1,0,-1,-1,-0.319169],[5,0.5,7,8,0],[-1,0,-1,-1,0.252368],[-1,0,-1,-1,-0.621276],[2,0.5,10,13,0],[18,0.012067,11,12,0],[-1,0,-1,-1,-0.54383],[-1,0,-1,-1,0.021764],[0,0.89588,14,15,0],[-1,0,-1,-1,0.714344],[-1,0,-1,-1,0.228566],[4,2.5,17,24,0],[1,0.5,18,21,0],[18,0.009146,19,20,0],[-1,0,-1,-1,-0.714602],[-1,0,-1,-1,-0.115538],[3,1.5,22,23,0],[-1,0,-1,-1,0.043288],[-1,0,-1,-1,-0.575307],[29,0.89588,25,28,0],[24,0.346574,26,27,0],[-1,0,-1,-1,0.034377],[-1,0,-1,-1,0.667939],[20,2.441401,29,30,0],[-1,0,-1,-1,-0.1419],[-1,0,-1,-1,-0.687365]],[[0,1.242453,1,16,0],[9,3.5,2,9,0],[11,1.5,3,6,0],[17,4.380476,4,5,0],[-1,0,-1,-1,0.375527],[-1,0,-1,-1,-0.214232],[11,7.5,7,8,0],[-1,0,-1,-1,0.524272],[-1,0,-1,-1,-0.020681],[34,0.89588,10,13,0],[0,0.89588,11,12,0],[-1,0,-1,-1,-0.106754],[-1,0,-1,-1,-0.87395],[35,6.260533,14,15,0],[-1,0,-1,-1,0.424484],[-1,0,-1,-1,-0.434712],[7,0.5,17,24,0],[4,2.5,18,21,0],[31,0.89588,19,20,0],[-1,0,-1,-1,-0.184985],[-1,0,-1,-1,0.280596],[0,2.249905,22,23,0],[-1,0,-1,-1,0.890962],[-1,0,-1,-1,0.156816],[3,1.5,25,28,0],[4,1.5,26,27,0],[-1,0,-1,-1,-0.242053],[-1,0,-1,-1,0.310457],[1,0.5,29,30,0],[-1,0,-1,-1,-0.3276],[-1,0,-1,-1,-0.710058]],[[0,1.497866,1,16,0],[1,0.5,2,9,0],[11,0.5,3,6,0],[20,1.497866,4,5,0],[-1,0,-1,-1,-1.556926],[-1,0,-1,-1,-0.203563],[9,1.5,7,8,0],[-1,0,-1,-1,0.535491],[-1,0,-1,-1,0.193061],[4,1.5,10,13,0],[5,0.5,11,12,0],[-1,0,-1,-1,0.088387],[-1,0,-1,-1,-0.291591],[24,1.242453,14,15,0],[-1,0,-1,-1,0.43005],[-1,0,-1,-1,-0.013788],[4,1.5,17,24,0],[2,0.5,18,21,0],[1,0.5,19,20,0],[-1,0,-1,-1,-0.295688],[-1,0,-1,-1,-0.680724],[0,1.868835,22,23,0],[-1,0,-1,-1,0.186505],[-1,0,-1,-1,-0.300622],[3,1.5,25,28,0],[17,4.649074,26,27,0],[-1,0,-1,-1,0.579238],[-1,0,-1,-1,-0.154457],[9,2.5,29,30,0],[-1,0,-1,-1,-0.126548],[-1,0,-1,-1,-0.735187]],[[0,1.497866,1,16,0],[2,0.5,2,9,0],[1,0.5,3,6,0],[11,0.5,4,5,0],[-1,0,-1,-1,-1.209361],[-1,0,-1,-1,0.305339],[0,0.89588,7,8,0],[-1,0,-1,-1,0.140472],[-1,0,-1,-1,-0.164054],[7,0.5,10,13,0],[20,2.602003,11,12,0],[-1,0,-1,-1,0.408627],[-1,0,-1,-1,1.150312],[35,5.572537,14,15,0],[-1,0,-1,-1,-0.010805],[-1,0,-1,-1,-1.333667],[4,2.5,17,24,0],[0,1.868835,18,21,0],[9,1.5,19,20,0],[-1,0,-1,-1,0.045168],[-1,0,-1,-1,-0.590829],[3,1.5,22,23,0],[-1,0,-1,-1,-0.028646],[-1,0,-1,-1,-0.434825],[21,14.392307,25,28,0],[35,3.701226,26,27,0],[-1,0,-1,-1,-0.483275],[-1,0,-1,-1,0.494559],[6,0.5,29,30,0],[-1,0,-1,-1,0.577844],[-1,0,-1,-1,-0.47756]],[[0,1.497866,1,16,0],[9,2.5,2,9,0],[1,0.5,3,6,0],[34,2.524928,4,5,0],[-1,0,-1,-1,0.477127],[-1,0,-1,-1,-1.334339],[34,0.89588,7,8,0],[-1,0,-1,-1,0.042799],[-1,0,-1,-1,0.415906],[0,0.89588,10,13,0],[11,0.5,11,12,0],[-1,0,-1,-1,-0.953109],[-1,0,-1,-1,0.211095],[31,0.346574,14,15,0],[-1,0,-1,-1,-0.451405],[-1,0,-1,-1,0.133826],[4,1.5,17,24,0],[0,1.868835,18,21,0],[24,0.89588,19,20,0],[-1,0,-1,-1,0.190864],[-1,0,-1,-1,-0.337992],[3,1.5,22,23,0],[-1,0,-1,-1,-0.096871],[-1,0,-1,-1,-0.521061],[3,1.5,25,28,0],[18,0.051459,26,27,0],[-1,0,-1,-1,0.568144],[-1,0,-1,-1,-0.086304],[3,2.5,29,30,0],[-1,0,-1,-1,-0.231864],[-1,0,-1,-1,0.244013]],[[0,1.242453,1,16,0],[9,4.5,2,9,0],[20,2.602003,3,6,0],[2,0.5,4,5,0],[-1,0,-1,-1,0.158532],[-1,0,-1,-1,0.448266],[32,0.5,7,8,0],[-1,0,-1,-1,0.995603],[-1,0,-1,-1,0.055317],[17,4.75431,10,13,0],[35,5.330297,11,12,0],[-1,0,-1,-1,-0.715542],[-1,0,-1,-1,-0.172628],[3,1.5,14,15,0],[-1,0,-1,-1,1.053574],[-1,0,-1,-1,-0.243755],[4,2.5,17,24,0],[2,0.5,18,21,0],[1,0.5,19,20,0],[-1,0,-1,-1,-0.135981],[-1,0,-1,-1,-0.441011],[0,2.138333,22,23,0],[-1,0,-1,-1,0.162944],[-1,0,-1,-1,-0.199443],[24,0.346574,25,28,0],[0,2.191013,26,27,0],[-1,0,-1,-1,0.589105],[-1,0,-1,-1,-0.459728],[29,0.346574,29,30,0],[-1,0,-1,-1,0.6731],[-1,0,-1,-1,0.042531]],[[0,1.242453,1,16,0],[9,3.5,2,9,0],[1,0.5,3,6,0],[18,0.018209,4,5,0],[-1,0,-1,-1,0.011757],[-1,0,-1,-1,0.532632],[34,0.89588,7,8,0],[-1,0,-1,-1,0.032265],[-1,0,-1,-1,0.427541],[20,1.868835,10,13,0],[0,0.89588,11,12,0],[-1,0,-1,-1,-0.120032],[-1,0,-1,-1,-0.634751],[35,6.260533,14,15,0],[-1,0,-1,-1,0.660701],[-1,0,-1,-1,-0.37381],[7,0.5,17,24,0],[9,1.5,18,21,0],[11,1.5,19,20,0],[-1,0,-1,-1,-0.213863],[-1,0,-1,-1,0.115844],[11,1.5,22,23,0],[-1,0,-1,-1,-0.898122],[-1,0,-1,-1,-0.281933],[11,11.5,25,28,0],[3,1.5,26,27,0],[-1,0,-1,-1,0.001909],[-1,0,-1,-1,-0.398839],[29,0.346574,29,30,0],[-1,0,-1,-1,-1.634205],[-1,0,-1,-1,-0.707241]],[[7,0.5,1,16,0],[11,0.5,2,9,0],[18,0.047197,3,6,0],[22,0.346574,4,5,0],[-1,0,-1,-1,0.104574],[-1,0,-1,-1,-0.742641],[15,0.5,7,8,0],[-1,0,-1,-1,-1.611976],[-1,0,-1,-1,-1.147787],[0,1.497866,10,13,0],[9,3.5,11,12,0],[-1,0,-1,-1,0.217383],[-1,0,-1,-1,-0.167095],[10,5.705446,14,15,0],[-1,0,-1,-1,-0.08184],[-1,0,-1,-1,0.555983],[3,1.5,17,24,0],[0,2.917405,18,21,0],[21,14.55,19,20,0],[-1,0,-1,-1,-0.107907],[-1,0,-1,-1,-0.846379],[23,0.89588,22,23,0],[-1,0,-1,-1,0.673924],[-1,0,-1,-1,-0.509295],[1,0.5,25,28,0],[18,0.094282,26,27,0],[-1,0,-1,-1,-0.0998],[-1,0,-1,-1,-1.353325],[30,0.346574,29,30,0],[-1,0,-1,-1,-0.569487],[-1,0,-1,-1,-0.112543]],[[0,1.242453,1,16,0],[35,4.808103,2,9,0],[1,0.5,3,6,0],[9,3.5,4,5,0],[-1,0,-1,-1,0.377],[-1,0,-1,-1,-0.429883],[13,2.249905,7,8,0],[-1,0,-1,-1,0.147904],[-1,0,-1,-1,-0.38858],[18,0.018976,10,13,0],[35,6.342998,11,12,0],[-1,0,-1,-1,0.04287],[-1,0,-1,-1,-0.832556],[11,7.5,14,15,0],[-1,0,-1,-1,0.440176],[-1,0,-1,-1,-0.004701],[9,1.5,17,24,0],[4,1.5,18,21,0],[0,1.868835,19,20,0],[-1,0,-1,-1,0.016749],[-1,0,-1,-1,-0.333537],[10,5.901793,22,23,0],[-1,0,-1,-1,0.0578],[-1,0,-1,-1,1.058495],[1,0.5,25,28,0],[35,6.262423,26,27,0],[-1,0,-1,-1,-0.387207],[-1,0,-1,-1,0.201669],[9,3.5,29,30,0],[-1,0,-1,-1,-0.528821],[-1,0,-1,-1,-1.082104]],[[7,0.5,1,16,0],[33,0.5,2,9,0],[11,1.5,3,6,0],[18,0.020998,4,5,0],[-1,0,-1,-1,-0.534154],[-1,0,-1,-1,-0.060145],[4,1.5,7,8,0],[-1,0,-1,-1,-0.037495],[-1,0,-1,-1,0.198939],[11,11.5,10,13,0],[0,1.497866,11,12,0],[-1,0,-1,-1,0.461548],[-1,0,-1,-1,0.079891],[20,1.868835,14,15,0],[-1,0,-1,-1,0.52617],[-1,0,-1,-1,-1.203859],[17,6.183333,17,24,0],[34,2.138333,18,21,0],[19,1.497866,19,20,0],[-1,0,-1,-1,-0.303943],[-1,0,-1,-1,0.547644],[29,0.346574,22,23,0],[-1,0,-1,-1,-0.572573],[-1,0,-1,-1,-1.411259],[-1,0,-1,-1,-1.612081]],[[0,1.242453,1,14,0],[33,0.5,2,9,0],[34,0.89588,3,6,0],[9,3.5,4,5,0],[-1,0,-1,-1,0.047194],[-1,0,-1,-1,-0.370266],[18,0.047576,7,8,0],[-1,0,-1,-1,0.168415],[-1,0,-1,-1,0.619909],[11,11.5,10,13,0],[34,2.012676,11,12,0],[-1,0,-1,-1,0.495432],[-1,0,-1,-1,-0.280275],[-1,0,-1,-1,-0.938439],[2,0.5,15,22,0],[4,1.5,16,19,0],[1,0.5,17,18,0],[-1,0,-1,-1,-0.179457],[-1,0,-1,-1,-0.460335],[31,1.242453,20,21,0],[-1,0,-1,-1,-0.085335],[-1,0,-1,-1,0.710485],[3,1.5,23,26,0],[18,0.010026,24,25,0],[-1,0,-1,-1,-0.725329],[-1,0,-1,-1,0.460338],[0,2.138333,27,28,0],[-1,0,-1,-1,0.168738],[-1,0,-1,-1,-0.135938]],[[0,1.700599,1,16,0],[1,0.5,2,9,0],[11,0.5,3,6,0],[9,1.5,4,5,0],[-1,0,-1,-1,-0.258297],[-1,0,-1,-1,-1.18869],[34,2.012676,7,8,0],[-1,0,-1,-1,0.287013],[-1,0,-1,-1,-0.256414],[2,0.5,10,13,0],[4,1.5,11,12,0],[-1,0,-1,-1,-0.219319],[-1,0,-1,-1,0.086104],[22,0.346574,14,15,0],[-1,0,-1,-1,0.502747],[-1,0,-1,-1,0.062515],[4,2.5,17,24,0],[18,0.014118,18,21,0],[9,1.5,19,20,0],[-1,0,-1,-1,-0.41241],[-1,0,-1,-1,-0.971929],[24,1.242453,22,23,0],[-1,0,-1,-1,-0.044319],[-1,0,-1,-1,-0.336244],[0,3.583133,25,28,0],[35,6.726215,26,27,0],[-1,0,-1,-1,0.642586],[-1,0,-1,-1,-0.381065],[24,1.497866,29,30,0],[-1,0,-1,-1,-0.362322],[-1,0,-1,-1,0.642613]],[[0,1.242453,1,12,0],[11,0.5,2,5,0],[0,0.89588,3,4,0],[-1,0,-1,-1,-0.226001],[-1,0,-1,-1,-1.243608],[35,4.808103,6,9,0],[30,0.346574,7,8,0],[-1,0,-1,-1,0.042128],[-1,0,-1,-1,-0.91331],[11,7.5,10,11,0],[-1,0,-1,-1,0.308338],[-1,0,-1,-1,-0.093978],[9,1.5,13,20,0],[1,0.5,14,17,0],[18,0.010205,15,16,0],[-1,0,-1,-1,-0.524863],[-1,0,-1,-1,0.132599],[3,1.5,18,19,0],[-1,0,-1,-1,0.204401],[-1,0,-1,-1,-0.238101],[35,5.881928,21,24,0],[17,5.569048,22,23,0],[-1,0,-1,-1,-0.516863],[-1,0,-1,-1,0.542136],[21,17.291667,25,26,0],[-1,0,-1,-1,-0.28266],[-1,0,-1,-1,0.451311]],[[7,0.5,1,16,0],[11,1.5,2,9,0],[18,0.021016,3,6,0],[19,0.346574,4,5,0],[-1,0,-1,-1,-0.53671],[-1,0,-1,-1,0.526722],[18,0.059751,7,8,0],[-1,0,-1,-1,0.097891],[-1,0,-1,-1,-0.278549],[31,0.89588,10,13,0],[4,1.5,11,12,0],[-1,0,-1,-1,-0.008779],[-1,0,-1,-1,0.192344],[16,1.5,14,15,0],[-1,0,-1,-1,-0.101973],[-1,0,-1,-1,0.513995],[3,1.5,17,22,0],[18,0.006601,18,19,0],[-1,0,-1,-1,-0.823628],[31,1.242453,20,21,0],[-1,0,-1,-1,0.087125],[-1,0,-1,-1,0.88194],[11,11.5,23,26,0],[1,0.5,24,25,0],[-1,0,-1,-1,-0.086741],[-1,0,-1,-1,-0.380077],[29,0.346574,27,28,0],[-1,0,-1,-1,-1.47715],[-1,0,-1,-1,-0.508876]],[[0,0.89588,1,14,0],[22,1.497866,2,9,0],[24,1.242453,3,6,0],[18,0.17702,4,5,0],[-1,0,-1,-1,0.325967],[-1,0,-1,-1,-0.50785],[17,3.883662,7,8,0],[-1,0,-1,-1,0.830954],[-1,0,-1,-1,-0.176234],[11,10.5,10,13,0],[22,1.700599,11,12,0],[-1,0,-1,-1,1.360327],[-1,0,-1,-1,0.583123],[-1,0,-1,-1,0.016007],[4,1.5,15,22,0],[2,0.5,16,19,0],[1,0.5,17,18,0],[-1,0,-1,-1,-0.072111],[-1,0,-1,-1,-0.354993],[10,3.57378,20,21,0],[-1,0,-1,-1,0.05818],[-1,0,-1,-1,-0.471836],[11,8.5,23,26,0],[9,2.5,24,25,0],[-1,0,-1,-1,0.127063],[-1,0,-1,-1,-0.301729],[16,1.5,27,28,0],[-1,0,-1,-1,0.272571],[-1,0,-1,-1,-0.537825]],[[0,1.868835,1,16,0],[2,0.5,2,9,0],[9,1.5,3,6,0],[1,0.5,4,5,0],[-1,0,-1,-1,0.252703],[-1,0,-1,-1,-0.04756],[5,0.5,7,8,0],[-1,0,-1,-1,-0.032418],[-1,0,-1,-1,-0.564121],[17,3.715476,10,13,0],[26,0.346574,11,12,0],[-1,0,-1,-1,-0.103759],[-1,0,-1,-1,-1.06332],[0,0.89588,14,15,0],[-1,0,-1,-1,0.54727],[-1,0,-1,-1,0.213626],[4,2.5,17,24,0],[31,1.242453,18,21,0],[3,2.5,19,20,0],[-1,0,-1,-1,-0.293106],[-1,0,-1,-1,0.086467],[0,3.043387,22,23,0],[-1,0,-1,-1,0.797706],[-1,0,-1,-1,0.010217],[0,3.583133,25,28,0],[18,0.012474,26,27,0],[-1,0,-1,-1,1.06893],[-1,0,-1,-1,0.337233],[17,4.387427,29,30,0],[-1,0,-1,-1,0.215232],[-1,0,-1,-1,-0.733822]],[[7,0.5,1,16,0],[9,1.5,2,9,0],[34,0.89588,3,6,0],[32,0.5,4,5,0],[-1,0,-1,-1,0.087043],[-1,0,-1,-1,-0.484759],[25,1.242453,7,8,0],[-1,0,-1,-1,0.3352],[-1,0,-1,-1,-1.282793],[35,5.300811,10,13,0],[17,5.134848,11,12,0],[-1,0,-1,-1,-0.434308],[-1,0,-1,-1,0.295809],[34,2.012676,14,15,0],[-1,0,-1,-1,0.059322],[-1,0,-1,-1,-0.557372],[3,1.5,17,22,0],[14,0.5,18,19,0],[-1,0,-1,-1,0.972604],[20,1.242453,20,21,0],[-1,0,-1,-1,-0.59071],[-1,0,-1,-1,0.211475],[3,2.5,23,26,0],[26,0.346574,24,25,0],[-1,0,-1,-1,-0.223124],[-1,0,-1,-1,-0.577814],[17,4.436508,27,28,0],[-1,0,-1,-1,0.361375],[-1,0,-1,-1,-0.459387]],[[0,1.242453,1,16,0],[14,0.5,2,9,0],[3,1.5,3,6,0],[9,1.5,4,5,0],[-1,0,-1,-1,-1.15149],[-1,0,-1,-1,-0.260471],[17,4.51324,7,8,0],[-1,0,-1,-1,0.170157],[-1,0,-1,-1,-0.42032],[20,2.602003,10,13,0],[13,4.705005,11,12,0],[-1,0,-1,-1,0.185171],[-1,0,-1,-1,-0.306422],[21,13.471428,14,15,0],[-1,0,-1,-1,0.766422],[-1,0,-1,-1,-0.057924],[2,0.5,17,24,0],[13,5.562586,18,21,0],[10,5.739276,19,20,0],[-1,0,-1,-1,-0.152906],[-1,0,-1,-1,0.86648],[31,0.89588,22,23,0],[-1,0,-1,-1,-1.226231],[-1,0,-1,-1,-0.371366],[0,2.138333,25,28,0],[5,0.5,26,27,0],[-1,0,-1,-1,0.350852],[-1,0,-1,-1,-0.051551],[3,1.5,29,30,0],[-1,0,-1,-1,0.33111],[-1,0,-1,-1,-0.150419]],[[0,1.497866,1,14,0],[9,4.5,2,9,0],[11,1.5,3,6,0],[32,0.5,4,5,0],[-1,0,-1,-1,-0.008609],[-1,0,-1,-1,-0.96749],[5,0.5,7,8,0],[-1,0,-1,-1,0.252268],[-1,0,-1,-1,-0.013893],[34,2.138333,10,13,0],[26,0.346574,11,12,0],[-1,0,-1,-1,-0.44389],[-1,0,-1,-1,0.081981],[-1,0,-1,-1,-1.054336],[3,2.5,15,22,0],[21,9.1125,16,19,0],[18,0.395582,17,18,0],[-1,0,-1,-1,-0.233965],[-1,0,-1,-1,-1.188669],[21,11.095455,20,21,0],[-1,0,-1,-1,0.194037],[-1,0,-1,-1,-0.120667],[10,5.383568,23,26,0],[35,2.861793,24,25,0],[-1,0,-1,-1,1.352453],[-1,0,-1,-1,0.035859],[0,2.740319,27,28,0],[-1,0,-1,-1,1.70027],[-1,0,-1,-1,0.640306]],[[0,1.242453,1,14,0],[4,2.5,2,9,0],[21,15.732143,3,6,0],[35,4.695914,4,5,0],[-1,0,-1,-1,-0.045114],[-1,0,-1,-1,0.21099],[18,0.03254,7,8,0],[-1,0,-1,-1,-0.334985],[-1,0,-1,-1,0.21084],[20,1.242453,10,11,0],[-1,0,-1,-1,1.311948],[35,5.968626,12,13,0],[-1,0,-1,-1,0.243775],[-1,0,-1,-1,1.037704],[13,3.597218,15,22,0],[24,1.242453,16,19,0],[9,2.5,17,18,0],[-1,0,-1,-1,-0.112659],[-1,0,-1,-1,-0.70024],[18,0.088465,20,21,0],[-1,0,-1,-1,-0.448055],[-1,0,-1,-1,-1.632407],[3,1.5,23,26,0],[0,3.481122,24,25,0],[-1,0,-1,-1,0.137487],[-1,0,-1,-1,0.619739],[1,0.5,27,28,0],[-1,0,-1,-1,0.089055],[-1,0,-1,-1,-0.182914]],[[0,0.89588,1,14,0],[22,1.497866,2,9,0],[22,0.346574,3,6,0],[15,0.5,4,5,0],[-1,0,-1,-1,0.52377],[-1,0,-1,-1,0.054256],[4,1.5,7,8,0],[-1,0,-1,-1,-0.173333],[-1,0,-1,-1,0.304379],[11,10.5,10,13,0],[22,1.700599,11,12,0],[-1,0,-1,-1,1.168278],[-1,0,-1,-1,0.432236],[-1,0,-1,-1,-0.102923],[2,0.5,15,22,0],[1,0.5,16,19,0],[18,0.003872,17,18,0],[-1,0,-1,-1,-0.439289],[-1,0,-1,-1,0.05973],[11,9.5,20,21,0],[-1,0,-1,-1,-0.140583],[-1,0,-1,-1,-0.67724],[8,0.5,23,26,0],[17,4.035472,24,25,0],[-1,0,-1,-1,-1.043419],[-1,0,-1,-1,-0.11847],[18,0.023211,27,28,0],[-1,0,-1,-1,-0.068618],[-1,0,-1,-1,0.167962]],[[0,1.497866,1,16,0],[2,0.5,2,9,0],[18,0.011445,3,6,0],[11,8.5,4,5,0],[-1,0,-1,-1,-0.446502],[-1,0,-1,-1,0.649927],[18,0.0252,7,8,0],[-1,0,-1,-1,0.195374],[-1,0,-1,-1,-0.008781],[7,0.5,10,13,0],[11,13.5,11,12,0],[-1,0,-1,-1,0.274915],[-1,0,-1,-1,-0.59507],[24,0.89588,14,15,0],[-1,0,-1,-1,-1.271902],[-1,0,-1,-1,-0.437436],[4,1.5,17,24,0],[17,3.936395,18,21,0],[21,4.875,19,20,0],[-1,0,-1,-1,0.353249],[-1,0,-1,-1,-0.497312],[21,1.083333,22,23,0],[-1,0,-1,-1,-1.243188],[-1,0,-1,-1,-0.125245],[10,5.739276,25,28,0],[31,1.242453,26,27,0],[-1,0,-1,-1,-0.005151],[-1,0,-1,-1,0.629476],[21,8.888889,29,30,0],[-1,0,-1,-1,1.588783],[-1,0,-1,-1,0.389561]],[[11,0.5,1,14,0],[5,0.5,2,9,0],[22,0.89588,3,6,0],[20,1.700599,4,5,0],[-1,0,-1,-1,-0.982398],[-1,0,-1,-1,-0.018046],[17,4.067136,7,8,0],[-1,0,-1,-1,-1.566125],[-1,0,-1,-1,-1.304793],[24,0.346574,10,11,0],[-1,0,-1,-1,0.587364],[16,1.5,12,13,0],[-1,0,-1,-1,0.28484],[-1,0,-1,-1,-0.907032],[1,0.5,15,22,0],[0,2.138333,16,19,0],[9,1.5,17,18,0],[-1,0,-1,-1,0.249957],[-1,0,-1,-1,-0.043111],[15,0.5,20,21,0],[-1,0,-1,-1,-0.220794],[-1,0,-1,-1,0.240301],[10,5.908312,23,26,0],[24,1.242453,24,25,0],[-1,0,-1,-1,-0.003673],[-1,0,-1,-1,-0.191262],[29,0.346574,27,28,0],[-1,0,-1,-1,1.632642],[-1,0,-1,-1,0.145555]],[[2,0.5,1,16,0],[0,1.242453,2,9,0],[22,1.242453,3,6,0],[10,3.62354,4,5,0],[-1,0,-1,-1,0.012195],[-1,0,-1,-1,-0.681916],[5,0.5,7,8,0],[-1,0,-1,-1,0.415059],[-1,0,-1,-1,-0.212255],[9,1.5,10,13,0],[3,1.5,11,12,0],[-1,0,-1,-1,0.11078],[-1,0,-1,-1,-0.12799],[34,2.012676,14,15,0],[-1,0,-1,-1,-0.271177],[-1,0,-1,-1,-1.148438],[11,0.5,17,22,0],[33,0.5,18,21,0],[18,0.029607,19,20,0],[-1,0,-1,-1,-1.429966],[-1,0,-1,-1,-0.486098],[-1,0,-1,-1,0.163161],[0,0.89588,23,26,0],[19,0.346574,24,25,0],[-1,0,-1,-1,0.27726],[-1,0,-1,-1,0.998072],[13,1.242453,27,28,0],[-1,0,-1,-1,0.720451],[-1,0,-1,-1,0.063349]],[[4,1.5,1,16,0],[10,3.62354,2,9,0],[0,2.138333,3,6,0],[2,0.5,4,5,0],[-1,0,-1,-1,-0.080224],[-1,0,-1,-1,0.17589],[21,16.55,7,8,0],[-1,0,-1,-1,-0.288037],[-1,0,-1,-1,0.139018],[26,0.89588,10,13,0],[17,4.066878,11,12,0],[-1,0,-1,-1,-0.093683],[-1,0,-1,-1,-0.730548],[30,0.346574,14,15,0],[-1,0,-1,-1,-0.275756],[-1,0,-1,-1,0.715199],[35,5.007291,17,24,0],[18,0.029557,18,21,0],[17,4.449495,19,20,0],[-1,0,-1,-1,0.016318],[-1,0,-1,-1,-0.647548],[9,2.5,22,23,0],[-1,0,-1,-1,0.138164],[-1,0,-1,-1,-0.546588],[8,0.5,25,28,0],[17,4.196347,26,27,0],[-1,0,-1,-1,-0.760071],[-1,0,-1,-1,0.171548],[9,1.5,29,30,0],[-1,0,-1,-1,0.270073],[-1,0,-1,-1,0.005133]],[[33,0.5,1,16,0],[7,0.5,2,9,0],[11,4.5,3,6,0],[32,0.5,4,5,0],[-1,0,-1,-1,-0.042632],[-1,0,-1,-1,-0.609781],[17,3.753378,7,8,0],[-1,0,-1,-1,0.854888],[-1,0,-1,-1,0.076397],[11,8.5,10,13,0],[17,3.754972,11,12,0],[-1,0,-1,-1,0.457531],[-1,0,-1,-1,-0.245671],[35,6.229485,14,15,0],[-1,0,-1,-1,-1.204978],[-1,0,-1,-1,-0.419413],[11,12.5,17,24,0],[8,0.5,18,21,0],[21,9.583333,19,20,0],[-1,0,-1,-1,0.248241],[-1,0,-1,-1,-0.886187],[17,3.752085,22,23,0],[-1,0,-1,-1,-0.250233],[-1,0,-1,-1,0.195029],[18,0.023489,25,26,0],[-1,0,-1,-1,0.091664],[26,0.89588,27,28,0],[-1,0,-1,-1,-0.700404],[-1,0,-1,-1,-1.673903]],[[7,0.5,1,16,0],[11,0.5,2,9,0],[16,1.5,3,6,0],[6,0.5,4,5,0],[-1,0,-1,-1,-0.608162],[-1,0,-1,-1,0.540856],[26,0.89588,7,8,0],[-1,0,-1,-1,-0.981784],[-1,0,-1,-1,-0.126863],[33,0.5,10,13,0],[0,3.901922,11,12,0],[-1,0,-1,-1,-0.020266],[-1,0,-1,-1,0.531186],[11,10.5,14,15,0],[-1,0,-1,-1,0.196845],[-1,0,-1,-1,-0.481236],[11,7.5,17,22,0],[17,6.183333,18,21,0],[2,0.5,19,20,0],[-1,0,-1,-1,-0.194467],[-1,0,-1,-1,0.061412],[-1,0,-1,-1,-1.271322],[23,0.346574,23,26,0],[19,0.89588,24,25,0],[-1,0,-1,-1,-0.683391],[-1,0,-1,-1,-1.622663],[18,0.036905,27,28,0],[-1,0,-1,-1,-0.691247],[-1,0,-1,-1,0.38877]],[[1,0.5,1,16,0],[0,2.138333,2,9,0],[18,0.018209,3,6,0],[11,1.5,4,5,0],[-1,0,-1,-1,-0.554606],[-1,0,-1,-1,-0.019887],[17,3.378572,7,8,0],[-1,0,-1,-1,1.385839],[-1,0,-1,-1,0.185538],[35,3.624252,10,13,0],[0,2.740319,11,12,0],[-1,0,-1,-1,-1.286808],[-1,0,-1,-1,-0.3166],[35,3.891612,14,15,0],[-1,0,-1,-1,1.219124],[-1,0,-1,-1,-0.067763],[4,1.5,17,24,0],[22,0.346574,18,21,0],[18,0.087883,19,20,0],[-1,0,-1,-1,0.227406],[-1,0,-1,-1,-0.663945],[17,3.468297,22,23,0],[-1,0,-1,-1,-1.558136],[-1,0,-1,-1,-0.200559],[10,5.901793,25,28,0],[24,1.242453,26,27,0],[-1,0,-1,-1,0.118021],[-1,0,-1,-1,-0.143152],[-1,0,-1,-1,1.116871]],[[33,0.5,1,14,0],[30,0.89588,2,9,0],[0,1.700599,3,6,0],[20,2.740319,4,5,0],[-1,0,-1,-1,-0.017288],[-1,0,-1,-1,0.545973],[3,2.5,7,8,0],[-1,0,-1,-1,-0.211979],[-1,0,-1,-1,0.178523],[11,5.5,10,13,0],[23,0.89588,11,12,0],[-1,0,-1,-1,1.208307],[-1,0,-1,-1,-0.005952],[-1,0,-1,-1,-0.413046],[11,12.5,15,22,0],[2,0.5,16,19,0],[17,4.047446,17,18,0],[-1,0,-1,-1,-0.203236],[-1,0,-1,-1,0.133302],[18,0.061017,20,21,0],[-1,0,-1,-1,0.204063],[-1,0,-1,-1,0.646146],[35,5.609465,23,24,0],[-1,0,-1,-1,0.295122],[17,4.503056,25,26,0],[-1,0,-1,-1,-1.188141],[-1,0,-1,-1,-0.09799]],[[1,0.5,1,16,0],[31,0.89588,2,9,0],[34,2.35024,3,6,0],[25,0.89588,4,5,0],[-1,0,-1,-1,0.06951],[-1,0,-1,-1,-0.687328],[18,0.046962,7,8,0],[-1,0,-1,-1,-0.664705],[-1,0,-1,-1,-1.833946],[22,0.346574,10,13,0],[2,0.5,11,12,0],[-1,0,-1,-1,0.497845],[-1,0,-1,-1,1.705705],[5,0.5,14,15,0],[-1,0,-1,-1,0.362817],[-1,0,-1,-1,-0.138256],[22,0.346574,17,24,0],[17,3.93197,18,21,0],[18,0.038099,19,20,0],[-1,0,-1,-1,-0.033271],[-1,0,-1,-1,-0.977308],[18,0.081026,22,23,0],[-1,0,-1,-1,0.276662],[-1,0,-1,-1,-0.104142],[35,4.668134,25,28,0],[24,1.497866,26,27,0],[-1,0,-1,-1,-0.305304],[-1,0,-1,-1,-1.103029],[3,1.5,29,30,0],[-1,0,-1,-1,0.194946],[-1,0,-1,-1,-0.129437]],[[0,1.868835,1,16,0],[9,2.5,2,9,0],[31,0.89588,3,6,0],[3,2.5,4,5,0],[-1,0,-1,-1,0.027656],[-1,0,-1,-1,0.407344],[11,13.5,7,8,0],[-1,0,-1,-1,0.392697],[-1,0,-1,-1,-0.897699],[23,1.242453,10,13,0],[11,5.5,11,12,0],[-1,0,-1,-1,-0.189866],[-1,0,-1,-1,0.201798],[18,0.028093,14,15,0],[-1,0,-1,-1,-0.605898],[-1,0,-1,-1,-1.536645],[13,2.917405,17,24,0],[35,2.861793,18,21,0],[5,0.5,19,20,0],[-1,0,-1,-1,-0.498581],[-1,0,-1,-1,0.816721],[18,0.156923,22,23,0],[-1,0,-1,-1,-0.39997],[-1,0,-1,-1,-1.406473],[3,1.5,25,28,0],[0,2.802901,26,27,0],[-1,0,-1,-1,-0.125957],[-1,0,-1,-1,0.314714],[0,2.441401,29,30,0],[-1,0,-1,-1,0.099055],[-1,0,-1,-1,-0.193379]],[[7,0.5,1,16,0],[11,1.5,2,9,0],[26,0.346574,3,6,0],[32,0.5,4,5,0],[-1,0,-1,-1,-0.184254],[-1,0,-1,-1,-1.369125],[20,0.89588,7,8,0],[-1,0,-1,-1,-0.71078],[-1,0,-1,-1,0.186578],[10,5.705446,10,13,0],[8,0.5,11,12,0],[-1,0,-1,-1,-0.297943],[-1,0,-1,-1,0.081476],[18,0.04851,14,15,0],[-1,0,-1,-1,0.274206],[-1,0,-1,-1,1.322223],[21,23.3375,17,24,0],[17,5.024405,18,21,0],[21,6.690476,19,20,0],[-1,0,-1,-1,0.2701],[-1,0,-1,-1,-0.121711],[0,3.597218,22,23,0],[-1,0,-1,-1,-0.279971],[-1,0,-1,-1,-1.343085],[18,0.023024,25,28,0],[0,2.012676,26,27,0],[-1,0,-1,-1,-1.541557],[-1,0,-1,-1,-1.039202],[-1,0,-1,-1,0.038996]],[[4,2.5,1,16,0],[15,0.5,2,9,0],[0,0.89588,3,6,0],[34,2.012676,4,5,0],[-1,0,-1,-1,0.172347],[-1,0,-1,-1,-0.640388],[9,2.5,7,8,0],[-1,0,-1,-1,-0.05515],[-1,0,-1,-1,-0.356242],[35,5.161921,10,13,0],[18,0.020101,11,12,0],[-1,0,-1,-1,-0.535756],[-1,0,-1,-1,-0.047257],[11,9.5,14,15,0],[-1,0,-1,-1,0.301225],[-1,0,-1,-1,-0.330664],[0,3.583133,17,24,0],[10,5.250901,18,21,0],[17,4.057557,19,20,0],[-1,0,-1,-1,0.102797],[-1,0,-1,-1,0.797272],[10,5.616282,22,23,0],[-1,0,-1,-1,-0.676577],[-1,0,-1,-1,0.277609],[24,1.497866,25,28,0],[13,4.085941,26,27,0],[-1,0,-1,-1,0.026348],[-1,0,-1,-1,-0.994709],[-1,0,-1,-1,0.5222]],[[25,0.346574,1,16,0],[33,0.5,2,9,0],[32,0.5,3,6,0],[18,0.092475,4,5,0],[-1,0,-1,-1,-0.006125],[-1,0,-1,-1,-0.214181],[34,0.89588,7,8,0],[-1,0,-1,-1,-0.779689],[-1,0,-1,-1,0.191005],[5,0.5,10,13,0],[11,1.5,11,12,0],[-1,0,-1,-1,-0.086186],[-1,0,-1,-1,0.371264],[8,0.5,14,15,0],[-1,0,-1,-1,-1.012659],[-1,0,-1,-1,0.02637],[18,0.037113,17,24,0],[18,0.030227,18,21,0],[17,4.446296,19,20,0],[-1,0,-1,-1,-0.176248],[-1,0,-1,-1,-0.81616],[18,0.032898,22,23,0],[-1,0,-1,-1,0.847125],[-1,0,-1,-1,0.058193],[17,4.636243,25,28,0],[27,0.5,26,27,0],[-1,0,-1,-1,-1.119152],[-1,0,-1,-1,-0.410724],[-1,0,-1,-1,0.238475]],[[4,2.5,1,16,0],[31,0.89588,2,9,0],[24,1.242453,3,6,0],[35,4.808103,4,5,0],[-1,0,-1,-1,-0.101202],[-1,0,-1,-1,0.076121],[35,4.363078,7,8,0],[-1,0,-1,-1,-1.115867],[-1,0,-1,-1,-0.154587],[5,0.5,10,13,0],[21,8.381945,11,12,0],[-1,0,-1,-1,-0.04069],[-1,0,-1,-1,0.510814],[17,5.110887,14,15,0],[-1,0,-1,-1,-0.132962],[-1,0,-1,-1,1.730062],[35,6.77308,17,24,0],[35,3.701226,18,21,0],[35,2.914473,19,20,0],[-1,0,-1,-1,0.231178],[-1,0,-1,-1,-0.906082],[18,0.065396,22,23,0],[-1,0,-1,-1,0.497907],[-1,0,-1,-1,-0.155974],[23,0.89588,25,26,0],[-1,0,-1,-1,-1.27337],[-1,0,-1,-1,0.431633]],[[7,0.5,1,16,0],[11,1.5,2,9,0],[18,0.015326,3,6,0],[23,0.346574,4,5,0],[-1,0,-1,-1,-0.35305],[-1,0,-1,-1,-1.26311],[20,0.89588,7,8,0],[-1,0,-1,-1,-0.308368],[-1,0,-1,-1,0.040462],[0,3.881511,10,13,0],[26,0.346574,11,12,0],[-1,0,-1,-1,0.125692],[-1,0,-1,-1,-0.016382],[15,0.5,14,15,0],[-1,0,-1,-1,0.708252],[-1,0,-1,-1,-0.566204],[11,7.5,17,22,0],[18,0.287744,18,21,0],[17,6.190476,19,20,0],[-1,0,-1,-1,-0.043887],[-1,0,-1,-1,-1.250543],[-1,0,-1,-1,-1.179058],[0,1.497866,23,24,0],[-1,0,-1,-1,-1.195005],[31,0.346574,25,26,0],[-1,0,-1,-1,-0.715709],[-1,0,-1,-1,-0.036532]],[[3,2.5,1,16,0],[0,1.242453,2,9,0],[14,0.5,3,6,0],[24,1.700599,4,5,0],[-1,0,-1,-1,-0.354189],[-1,0,-1,-1,0.878794],[11,21.5,7,8,0],[-1,0,-1,-1,0.134414],[-1,0,-1,-1,-0.939823],[9,2.5,10,13,0],[3,1.5,11,12,0],[-1,0,-1,-1,0.10431],[-1,0,-1,-1,-0.096445],[1,0.5,14,15,0],[-1,0,-1,-1,-0.150519],[-1,0,-1,-1,-0.845561],[10,6.104285,17,24,0],[0,2.441401,18,21,0],[17,4.097723,19,20,0],[-1,0,-1,-1,0.803018],[-1,0,-1,-1,0.174614],[21,4.309524,22,23,0],[-1,0,-1,-1,0.777878],[-1,0,-1,-1,-0.051485],[-1,0,-1,-1,1.258569]],[[11,0.5,1,10,0],[18,0.012862,2,3,0],[-1,0,-1,-1,-1.30284],[15,0.5,4,7,0],[17,3.805882,5,6,0],[-1,0,-1,-1,0.485021],[-1,0,-1,-1,-0.682524],[18,0.035299,8,9,0],[-1,0,-1,-1,1.110984],[-1,0,-1,-1,-0.408812],[4,2.5,11,18,0],[25,0.346574,12,15,0],[3,2.5,13,14,0],[-1,0,-1,-1,-0.01816],[-1,0,-1,-1,0.239092],[31,0.346574,16,17,0],[-1,0,-1,-1,-0.32871],[-1,0,-1,-1,0.002159],[15,0.5,19,22,0],[0,2.249905,20,21,0],[-1,0,-1,-1,0.769574],[-1,0,-1,-1,0.267909],[24,1.700599,23,24,0],[-1,0,-1,-1,-0.204494],[-1,0,-1,-1,0.837048]],[[25,0.89588,1,16,0],[34,0.89588,2,9,0],[11,0.5,3,6,0],[35,5.583489,4,5,0],[-1,0,-1,-1,-0.32395],[-1,0,-1,-1,-1.256369],[23,0.346574,7,8,0],[-1,0,-1,-1,-0.047609],[-1,0,-1,-1,0.116568],[18,0.037658,10,13,0],[4,1.5,11,12,0],[-1,0,-1,-1,-0.135242],[-1,0,-1,-1,0.187971],[6,0.5,14,15,0],[-1,0,-1,-1,0.526975],[-1,0,-1,-1,0.104814],[13,4.600145,17,22,0],[13,4.369368,18,21,0],[17,4.146978,19,20,0],[-1,0,-1,-1,0.169026],[-1,0,-1,-1,-0.886335],[-1,0,-1,-1,0.991097],[17,4.169712,23,26,0],[24,2.012676,24,25,0],[-1,0,-1,-1,-1.460789],[-1,0,-1,-1,-0.450453],[17,4.292888,27,28,0],[-1,0,-1,-1,0.997945],[-1,0,-1,-1,-0.727763]],[[1,0.5,1,16,0],[10,4.328565,2,9,0],[22,0.89588,3,6,0],[31,0.89588,4,5,0],[-1,0,-1,-1,-0.036952],[-1,0,-1,-1,0.446257],[25,0.89588,7,8,0],[-1,0,-1,-1,0.218565],[-1,0,-1,-1,-0.576142],[18,0.048423,10,13,0],[25,0.346574,11,12,0],[-1,0,-1,-1,-0.362811],[-1,0,-1,-1,-1.344271],[13,2.917405,14,15,0],[-1,0,-1,-1,-0.474547],[-1,0,-1,-1,0.544852],[22,0.346574,17,24,0],[17,3.97046,18,21,0],[11,4.5,19,20,0],[-1,0,-1,-1,-0.523242],[-1,0,-1,-1,0.469449],[10,5.616282,22,23,0],[-1,0,-1,-1,0.160235],[-1,0,-1,-1,1.55767],[20,1.497866,25,28,0],[34,1.242453,26,27,0],[-1,0,-1,-1,-0.245283],[-1,0,-1,-1,0.524653],[9,4.5,29,30,0],[-1,0,-1,-1,-0.005328],[-1,0,-1,-1,-0.578544]],[[3,2.5,1,16,0],[1,0.5,2,9,0],[15,0.5,3,6,0],[0,2.138333,4,5,0],[-1,0,-1,-1,0.066345],[-1,0,-1,-1,-0.175772],[35,4.695914,7,8,0],[-1,0,-1,-1,-0.249886],[-1,0,-1,-1,0.36198],[4,1.5,10,13,0],[10,3.73767,11,12,0],[-1,0,-1,-1,-0.105172],[-1,0,-1,-1,-0.468527],[3,1.5,14,15,0],[-1,0,-1,-1,0.375756],[-1,0,-1,-1,-0.037251],[18,0.016164,17,22,0],[15,0.5,18,21,0],[17,4.1551,19,20,0],[-1,0,-1,-1,-0.306252],[-1,0,-1,-1,0.353555],[-1,0,-1,-1,-1.199882],[22,0.89588,23,26,0],[35,6.264346,24,25,0],[-1,0,-1,-1,0.374398],[-1,0,-1,-1,1.214257],[18,0.028103,27,28,0],[-1,0,-1,-1,0.532707],[-1,0,-1,-1,-0.062415]],[[11,0.5,1,10,0],[18,0.012862,2,3,0],[-1,0,-1,-1,-1.297208],[13,3.772695,4,7,0],[5,0.5,5,6,0],[-1,0,-1,-1,-0.394269],[-1,0,-1,-1,0.55346],[26,0.346574,8,9,0],[-1,0,-1,-1,-1.212331],[-1,0,-1,-1,0.07437],[27,0.5,11,18,0],[24,1.242453,12,15,0],[22,0.346574,13,14,0],[-1,0,-1,-1,0.157076],[-1,0,-1,-1,-0.047467],[18,0.060132,16,17,0],[-1,0,-1,-1,-0.064863],[-1,0,-1,-1,-0.829314],[17,5.567424,19,22,0],[34,2.249905,20,21,0],[-1,0,-1,-1,0.092716],[-1,0,-1,-1,-0.300101],[1,0.5,23,24,0],[-1,0,-1,-1,0.574271],[-1,0,-1,-1,1.609099]],[[13,3.881511,1,16,0],[24,1.242453,2,9,0],[34,1.868835,3,6,0],[21,14.833333,4,5,0],[-1,0,-1,-1,0.010608],[-1,0,-1,-1,-0.296247],[20,1.700599,7,8,0],[-1,0,-1,-1,0.48237],[-1,0,-1,-1,1.575022],[5,0.5,10,13,0],[21,8.9,11,12,0],[-1,0,-1,-1,-0.306362],[-1,0,-1,-1,0.135546],[35,4.871366,14,15,0],[-1,0,-1,-1,-0.952925],[-1,0,-1,-1,-0.328662],[8,0.5,17,24,0],[17,4.047764,18,21,0],[6,0.5,19,20,0],[-1,0,-1,-1,-0.655384],[-1,0,-1,-1,-1.503347],[19,0.89588,22,23,0],[-1,0,-1,-1,0.115601],[-1,0,-1,-1,-1.047773],[13,3.960768,25,28,0],[18,0.01112,26,27,0],[-1,0,-1,-1,-0.594887],[-1,0,-1,-1,0.464701],[17,5.00463,29,30,0],[-1,0,-1,-1,0.067745],[-1,0,-1,-1,-0.65547]],[[0,2.441401,1,16,0],[9,1.5,2,9,0],[15,0.5,3,6,0],[35,2.602003,4,5,0],[-1,0,-1,-1,0.97659],[-1,0,-1,-1,0.006419],[13,3.417592,7,8,0],[-1,0,-1,-1,-0.026822],[-1,0,-1,-1,0.40734],[23,0.89588,10,13,0],[20,2.917405,11,12,0],[-1,0,-1,-1,-0.065031],[-1,0,-1,-1,1.009415],[0,1.242453,14,15,0],[-1,0,-1,-1,-0.161711],[-1,0,-1,-1,-0.87135],[3,1.5,17,24,0],[18,0.064836,18,21,0],[34,1.497866,19,20,0],[-1,0,-1,-1,0.259519],[-1,0,-1,-1,1.112152],[26,0.346574,22,23,0],[-1,0,-1,-1,0.067123],[-1,0,-1,-1,-0.938993],[35,7.371803,25,28,0],[6,0.5,26,27,0],[-1,0,-1,-1,-0.294636],[-1,0,-1,-1,-0.054398],[20,3.295151,29,30,0],[-1,0,-1,-1,-1.516231],[-1,0,-1,-1,-0.741218]],[[4,1.5,1,14,0],[10,3.62354,2,7,0],[23,1.868835,3,6,0],[18,0.122602,4,5,0],[-1,0,-1,-1,0.004974],[-1,0,-1,-1,-0.379135],[-1,0,-1,-1,-1.262563],[0,3.624252,8,11,0],[3,2.5,9,10,0],[-1,0,-1,-1,-0.483123],[-1,0,-1,-1,0.307493],[35,6.115963,12,13,0],[-1,0,-1,-1,-0.001328],[-1,0,-1,-1,1.259892],[11,1.5,15,22,0],[21,4.738636,16,19,0],[6,0.5,17,18,0],[-1,0,-1,-1,-1.354644],[-1,0,-1,-1,-0.25417],[21,6.083333,20,21,0],[-1,0,-1,-1,0.631455],[-1,0,-1,-1,-0.073764],[31,1.242453,23,26,0],[7,0.5,24,25,0],[-1,0,-1,-1,0.156304],[-1,0,-1,-1,-0.138335],[20,2.441401,27,28,0],[-1,0,-1,-1,1.294486],[-1,0,-1,-1,0.369552]],[[7,0.5,1,16,0],[11,0.5,2,9,0],[21,7.35,3,6,0],[6,0.5,4,5,0],[-1,0,-1,-1,-0.605603],[-1,0,-1,-1,0.95633],[21,10.472222,7,8,0],[-1,0,-1,-1,-1.202531],[-1,0,-1,-1,-0.179948],[9,6.5,10,13,0],[25,1.242453,11,12,0],[-1,0,-1,-1,0.049313],[-1,0,-1,-1,-0.825914],[11,4.5,14,15,0],[-1,0,-1,-1,-0.128926],[-1,0,-1,-1,-0.737394],[17,3.852397,17,24,0],[21,11.354167,18,21,0],[2,0.5,19,20,0],[-1,0,-1,-1,0.116286],[-1,0,-1,-1,0.895451],[18,0.026536,22,23,0],[-1,0,-1,-1,0.443652],[-1,0,-1,-1,-0.523193],[18,0.009366,25,28,0],[21,10.416667,26,27,0],[-1,0,-1,-1,-0.392007],[-1,0,-1,-1,-1.11106],[1,0.5,29,30,0],[-1,0,-1,-1,0.035641],[-1,0,-1,-1,-0.249022]],[[9,2.5,1,16,0],[24,1.242453,2,9,0],[4,1.5,3,6,0],[10,3.346042,4,5,0],[-1,0,-1,-1,0.02865],[-1,0,-1,-1,-0.300652],[11,1.5,7,8,0],[-1,0,-1,-1,-0.086968],[-1,0,-1,-1,0.2155],[35,5.335129,10,13,0],[18,0.088223,11,12,0],[-1,0,-1,-1,-0.2577],[-1,0,-1,-1,-1.018907],[17,3.977098,14,15,0],[-1,0,-1,-1,-0.238448],[-1,0,-1,-1,0.057102],[11,5.5,17,24,0],[35,4.350257,18,21,0],[4,1.5,19,20,0],[-1,0,-1,-1,-0.448523],[-1,0,-1,-1,-0.968654],[4,2.5,22,23,0],[-1,0,-1,-1,-0.184708],[-1,0,-1,-1,0.73475],[24,2.012676,25,28,0],[18,0.027583,26,27,0],[-1,0,-1,-1,-0.096221],[-1,0,-1,-1,0.469682],[-1,0,-1,-1,-0.654758]],[[0,0.89588,1,14,0],[34,2.012676,2,9,0],[17,5.690476,3,6,0],[35,5.495115,4,5,0],[-1,0,-1,-1,0.044179],[-1,0,-1,-1,0.31559],[11,2.5,7,8,0],[-1,0,-1,-1,1.192595],[-1,0,-1,-1,0.453405],[17,4.296165,10,11,0],[-1,0,-1,-1,0.327843],[15,0.5,12,13,0],[-1,0,-1,-1,-1.581008],[-1,0,-1,-1,-0.289926],[0,3.795426,15,22,0],[21,10.935417,16,19,0],[21,9.105556,17,18,0],[-1,0,-1,-1,-0.054697],[-1,0,-1,-1,0.168913],[17,4.199526,20,21,0],[-1,0,-1,-1,-0.019432],[-1,0,-1,-1,-0.221944],[0,4.430746,23,26,0],[19,0.89588,24,25,0],[-1,0,-1,-1,0.425457],[-1,0,-1,-1,-0.672243],[18,0.047247,27,28,0],[-1,0,-1,-1,-0.094581],[-1,0,-1,-1,-0.770835]],[[25,0.346574,1,16,0],[33,0.5,2,9,0],[32,0.5,3,6,0],[0,3.901922,4,5,0],[-1,0,-1,-1,-0.02848],[-1,0,-1,-1,0.305676],[21,9.1,7,8,0],[-1,0,-1,-1,-0.744086],[-1,0,-1,-1,0.030591],[11,5.5,10,13,0],[17,5.210465,11,12,0],[-1,0,-1,-1,0.19293],[-1,0,-1,-1,-0.528491],[18,0.013099,14,15,0],[-1,0,-1,-1,1.34879],[-1,0,-1,-1,-0.210262],[18,0.038363,17,24,0],[18,0.029986,18,21,0],[13,5.613122,19,20,0],[-1,0,-1,-1,-0.084905],[-1,0,-1,-1,-1.064125],[22,0.346574,22,23,0],[-1,0,-1,-1,1.323415],[-1,0,-1,-1,0.239113],[17,4.592505,25,28,0],[13,4.337269,26,27,0],[-1,0,-1,-1,-1.169322],[-1,0,-1,-1,-0.5066],[-1,0,-1,-1,0.565656]],[[3,2.5,1,16,0],[33,0.5,2,9,0],[30,0.89588,3,6,0],[0,2.138333,4,5,0],[-1,0,-1,-1,-0.050482],[-1,0,-1,-1,-0.202158],[23,0.89588,7,8,0],[-1,0,-1,-1,0.753569],[-1,0,-1,-1,-0.115564],[11,11.5,10,13,0],[31,0.346574,11,12,0],[-1,0,-1,-1,-0.006991],[-1,0,-1,-1,0.226634],[18,0.01898,14,15,0],[-1,0,-1,-1,0.503657],[-1,0,-1,-1,-0.80981],[10,5.383568,17,24,0],[18,0.017095,18,21,0],[13,4.283563,19,20,0],[-1,0,-1,-1,-0.080453],[-1,0,-1,-1,-0.933431],[11,4.5,22,23,0],[-1,0,-1,-1,0.313364],[-1,0,-1,-1,-0.082727],[0,3.293086,25,28,0],[2,0.5,26,27,0],[-1,0,-1,-1,0.768496],[-1,0,-1,-1,1.530128],[-1,0,-1,-1,-0.024878]],[[0,0.89588,1,12,0],[3,1.5,2,7,0],[34,2.012676,3,6,0],[15,0.5,4,5,0],[-1,0,-1,-1,0.055127],[-1,0,-1,-1,-0.530202],[-1,0,-1,-1,-1.202399],[19,1.497866,8,11,0],[2,0.5,9,10,0],[-1,0,-1,-1,0.085109],[-1,0,-1,-1,0.433738],[-1,0,-1,-1,1.173854],[11,7.5,13,18,0],[17,7.416667,14,17,0],[18,0.015322,15,16,0],[-1,0,-1,-1,-0.193675],[-1,0,-1,-1,0.009717],[-1,0,-1,-1,-1.268407],[6,0.5,19,22,0],[29,1.242453,20,21,0],[-1,0,-1,-1,-0.007878],[-1,0,-1,-1,0.912911],[18,0.012799,23,24,0],[-1,0,-1,-1,0.460439],[-1,0,-1,-1,-0.477197]],[[11,7.5,1,14,0],[18,0.01069,2,7,0],[10,5.192354,3,6,0],[17,5.644958,4,5,0],[-1,0,-1,-1,-0.265558],[-1,0,-1,-1,0.560762],[-1,0,-1,-1,0.776246],[15,0.5,8,11,0],[21,5.69375,9,10,0],[-1,0,-1,-1,0.192037],[-1,0,-1,-1,-0.038228],[13,3.650574,12,13,0],[-1,0,-1,-1,-0.041701],[-1,0,-1,-1,0.29036],[6,0.5,15,22,0],[17,4.221608,16,19,0],[0,2.012676,17,18,0],[-1,0,-1,-1,0.703373],[-1,0,-1,-1,-0.430593],[17,4.320467,20,21,0],[-1,0,-1,-1,-0.898011],[-1,0,-1,-1,0.135985],[35,6.109245,23,26,0],[13,4.2121,24,25,0],[-1,0,-1,-1,-0.470571],[-1,0,-1,-1,-1.210554],[11,17.5,27,28,0],[-1,0,-1,-1,0.072688],[-1,0,-1,-1,-1.014227]],[[17,3.279221,1,6,0],[13,0.89588,2,3,0],[-1,0,-1,-1,-0.161176],[2,0.5,4,5,0],[-1,0,-1,-1,0.544626],[-1,0,-1,-1,1.551475],[17,3.41886,7,10,0],[18,0.047364,8,9,0],[-1,0,-1,-1,-1.179485],[-1,0,-1,-1,-0.16506],[18,0.434847,11,14,0],[18,0.241902,12,13,0],[-1,0,-1,-1,0.015407],[-1,0,-1,-1,0.988357],[4,1.5,15,16,0],[-1,0,-1,-1,-1.261208],[-1,0,-1,-1,0.177459]],[[2,0.5,1,14,0],[4,2.5,2,9,0],[25,0.89588,3,6,0],[32,0.5,4,5,0],[-1,0,-1,-1,-0.044626],[-1,0,-1,-1,-0.304654],[21,11.962963,7,8,0],[-1,0,-1,-1,-0.040902],[-1,0,-1,-1,-0.929715],[22,1.700599,10,13,0],[18,0.093604,11,12,0],[-1,0,-1,-1,0.437939],[-1,0,-1,-1,-0.692869],[-1,0,-1,-1,-0.686933],[9,4.5,15,22,0],[29,1.497866,16,19,0],[17,3.295833,17,18,0],[-1,0,-1,-1,0.950493],[-1,0,-1,-1,0.049123],[13,4.722943,20,21,0],[-1,0,-1,-1,-0.19409],[-1,0,-1,-1,1.080167],[-1,0,-1,-1,-0.997978]],[[34,2.012676,1,16,0],[34,0.89588,2,9,0],[32,0.5,3,6,0],[0,4.54825,4,5,0],[-1,0,-1,-1,-0.00922],[-1,0,-1,-1,-0.708833],[26,0.89588,7,8,0],[-1,0,-1,-1,-0.563123],[-1,0,-1,-1,0.17838],[17,5.130032,10,13,0],[19,1.700599,11,12,0],[-1,0,-1,-1,0.069726],[-1,0,-1,-1,1.031877],[22,0.89588,14,15,0],[-1,0,-1,-1,1.021801],[-1,0,-1,-1,0.027053],[17,4.291371,17,24,0],[17,4.177372,18,21,0],[31,0.89588,19,20,0],[-1,0,-1,-1,-0.536383],[-1,0,-1,-1,0.514451],[18,0.034546,22,23,0],[-1,0,-1,-1,1.293138],[-1,0,-1,-1,0.421329],[17,4.494881,25,28,0],[17,4.38368,26,27,0],[-1,0,-1,-1,-0.607681],[-1,0,-1,-1,-1.602541],[35,7.207105,29,30,0],[-1,0,-1,-1,-0.519045],[-1,0,-1,-1,0.770007]],[[1,0.5,1,16,0],[16,1.5,2,9,0],[18,0.101479,3,6,0],[22,1.497866,4,5,0],[-1,0,-1,-1,0.333556],[-1,0,-1,-1,-0.198556],[2,0.5,7,8,0],[-1,0,-1,-1,0.064976],[-1,0,-1,-1,-1.122897],[18,0.018359,10,13,0],[17,4.015686,11,12,0],[-1,0,-1,-1,0.169575],[-1,0,-1,-1,-0.354676],[15,0.5,14,15,0],[-1,0,-1,-1,-0.013763],[-1,0,-1,-1,0.268021],[19,0.89588,17,24,0],[10,5.705446,18,21,0],[10,3.346042,19,20,0],[-1,0,-1,-1,-0.022562],[-1,0,-1,-1,-0.286824],[21,8.45,22,23,0],[-1,0,-1,-1,1.111439],[-1,0,-1,-1,0.075362],[17,4.764085,25,28,0],[30,0.346574,26,27,0],[-1,0,-1,-1,-0.573757],[-1,0,-1,-1,0.04304],[-1,0,-1,-1,0.837897]]]
+  };
+  function predictPetFast(x){
+    var sum = 0;
+    for (var t = 0; t < PET_MODEL_V2.trees.length; t++){
+      var tree = PET_MODEL_V2.trees[t], i = 0, node = tree[0];
+      while (node[0] !== -1){
+        i = x[node[0]] <= node[1] ? node[2] : node[3];
+        node = tree[i];
+      }
+      sum += node[4];
+    }
+    var raw = PET_MODEL_V2.initLogit + PET_MODEL_V2.learningRate * sum;
+    return sigmoid(PET_MODEL_V2.plattA * raw + PET_MODEL_V2.plattB);
+  }
+  var MODELS = {
+    donation_intent: {
+      features: ["session_minutes","feeds_today","pet_views","past_donations","streak_days"],
+      weights: [0.6184,0.4834,0.2895,0.4416,0.2923],
+      bias: -1.6659,
+      mean: [6.057,2.0005,2.9876,0.5979,5.9696],
+      std: [4.309,1.4269,1.7254,0.7822,4.8639]
+    },
+    churn_7d: {
+      features: ["days_since_visit","streak_days","feeds_total","notifications_ignored"],
+      weights: [1.1748,-0.3356,-0.1885,0.3196],
+      bias: 0.0297,
+      mean: [7.999,6.0246,29.9711,0.9915],
+      std: [6.2583,4.9028,21.1131,0.9906]
+    }
+  };
+  function predict(model, values){
+    var z = model.bias;
+    for (var i = 0; i < model.weights.length; i++){
+      z += model.weights[i] * (values[i] - model.mean[i]) / model.std[i];
+    }
+    return sigmoid(z);
+  }
+
+  /* ---------- demo state ---------- */
+  var pool = 24, mealsToday = 18, belly = 35, streak = 6;
+  var fedThisSession = 0, streakExtended = false;
+  var selectedAmt = 5, userOverride = false;
+
+  var lines = [
+    "Mmm. Chicken sausage. You may continue existing in my yard.",
+    "RM3 out of the pool, one meal for a shelter animal. This is what management looks like.",
+    "I supervised that feeding personally. Flawless. Mostly because of me.",
+    "The goldfish are watching. Tell them the pool feeds everyone now. Everyone.",
+    "Streak maintained. I shall allow the sun to rise tomorrow.",
+    "That RM3 just became dinner for a cat you've never met. I taught you well.",
+    "More sausage, more shelter meals. I don't make the rules. Actually, I do.",
+    "Belly status: improving. Shelter status: also improving. Coincidence? No."
+  ];
+  var emptyLines = [
+    "The pool is empty. I cannot supervise on an empty budget. Refill it below.",
+    "No pool, no feeding, no mercy. The donation flow is right there."
+  ];
+
+  var toastTimer = null;
+  function toast(html){
+    var t = $("toast");
+    t.innerHTML = html;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 4200);
+  }
+  function flash(id){
+    var el = $(id);
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+  function renderHero(){
+    $("poolNum").textContent = pool;
+    $("mealsNum").textContent = mealsToday;
+    $("streakNum").textContent = streak;
+    $("bellyPct").textContent = belly + "% full";
+    $("bellyFill").style.width = belly + "%";
+    $("bellyMeter").setAttribute("aria-valuenow", belly);
+    $("feedBtn").textContent = pool >= 3
+      ? "Feed Kitty · RM3 from the pool"
+      : "Pool empty — refill to keep feeding";
+  }
+  function hearts(){
+    var stage = $("stage");
+    for (var i = 0; i < 5; i++){
+      var h = document.createElement("span");
+      h.className = "heart"; h.textContent = "♥";
+      h.style.left = (38 + Math.random() * 26) + "%";
+      h.style.bottom = (34 + Math.random() * 10) + "%";
+      h.style.animationDelay = (i * 0.09) + "s";
+      stage.appendChild(h);
+      setTimeout(function(el){ return function(){ el.remove(); }; }(h), 1600);
+    }
+  }
+  function bumpSlider(id, delta){
+    var s = $(id);
+    s.value = clip(+s.value + delta, +s.min, +s.max);
+  }
+
+  /* ---------- feeding loop ---------- */
+  $("feedBtn").addEventListener("click", function(){
+    if (pool < 3){
+      $("kittyLine").textContent = emptyLines[Math.floor(Math.random() * emptyLines.length)];
+      document.getElementById("donate").scrollIntoView({behavior:"smooth", block:"start"});
+      toast("The pool is empty — <b>top it up below</b> to keep feeding Kitty and the shelter.");
+      return;
+    }
+    pool -= 3; mealsToday += 1; fedThisSession += 1;
+    belly = Math.min(100, belly + 18);
+    if (!streakExtended){
+      streakExtended = true;
+      streak += 1;
+      bumpSlider("streakSlider", 1);
+      flash("statStreak");
+    }
+    bumpSlider("feedsSlider", 1);
+    $("kittyLine").textContent = belly >= 100
+      ? "Full. Completely full. The shelter still thanks you — I accept tribute on their behalf."
+      : lines[(fedThisSession - 1) % lines.length];
+    renderHero(); hearts(); flash("statPool"); flash("statMeals");
+    updateDonationModel();
+  });
+
+  /* ---------- spotlight pets ---------- */
+  /* Demo listings. 36 features: the original 17 listing features
+     (log_age_months=log1p(age months), log_fee=log1p(fee RM),
+     desc_words_log=log1p(descWords), binary flags 0/1, maturity_size 1-3,
+     fur_length 1-3, quantity clip 1-10, photo_amt clip 0-30,
+     color_count 1-3) plus 19 description-text features computed from the
+     story text (name_in_desc checks the pet's name against the story). */
+  var pets = [
+    { name:"Ah Boy", species:"Dog", sex:"Male", ageMonths:108, daysWaiting:214,
+      maturitySize:3, furLength:1, vaccinated:1, dewormed:1, sterilized:1, healthy:1,
+      quantity:1, fee:0, photoAmt:3, hasVideo:0, descWords:85, hasName:1, mixedBreed:1, colorCount:2,
+      bg:"#e9dfc9", fur:"#c9a876", ear:"#a07c4e", type:"dog",
+      story:"Waited 214 days after his owner passed away. Gentle, house-trained, sleeps through thunderstorms. He just needs one person to see him." },
+    { name:"Mei Mei", species:"Cat", sex:"Female", ageMonths:60, daysWaiting:168,
+      maturitySize:2, furLength:3, vaccinated:1, dewormed:1, sterilized:1, healthy:1,
+      quantity:1, fee:0, photoAmt:2, hasVideo:0, descWords:25, hasName:1, mixedBreed:1, colorCount:3,
+      bg:"#f3e2d8", fur:"#cbb7a6", ear:"#d9a08c", type:"cat",
+      story:"A shy long-haired senior who hides when visitors come, so she is always passed over. At home she is a lap cat within the week." },
+    { name:"Luna", species:"Cat", sex:"Female", ageMonths:36, daysWaiting:96,
+      maturitySize:2, furLength:2, vaccinated:1, dewormed:1, sterilized:1, healthy:0,
+      quantity:1, fee:50, photoAmt:5, hasVideo:0, descWords:110, hasName:1, mixedBreed:1, colorCount:1,
+      bg:"#e3e8d8", fur:"#9aa48e", ear:"#c9a49a", type:"cat1",
+      story:"Lost an eye to infection, kept all of her confidence. First to greet visitors, last to be chosen. The model refuses to bury her." },
+    { name:"Raju", species:"Dog", sex:"Male", ageMonths:24, daysWaiting:74,
+      maturitySize:3, furLength:1, vaccinated:1, dewormed:1, sterilized:1, healthy:1,
+      quantity:2, fee:30, photoAmt:6, hasVideo:0, descWords:70, hasName:1, mixedBreed:1, colorCount:2,
+      bg:"#e6ddcb", fur:"#a98a68", ear:"#7d6444", type:"dog",
+      story:"Bonded pair with his sister — they must be adopted together, which halves his chances. Twice the dog, twice the loyalty." },
+    { name:"Kopi", species:"Dog", sex:"Male", ageMonths:7, daysWaiting:28,
+      maturitySize:2, furLength:1, vaccinated:1, dewormed:1, sterilized:0, healthy:1,
+      quantity:1, fee:80, photoAmt:9, hasVideo:1, descWords:38, hasName:1, mixedBreed:1, colorCount:1,
+      bg:"#f7ddc4", fur:"#8a5a38", ear:"#6e4527", type:"dog",
+      story:"Named for the colour of his coat and his energy level. Chews shoes, melts hearts, will not be waiting long." },
+    { name:"Mochi", species:"Cat", sex:"Female", ageMonths:5, daysWaiting:12,
+      maturitySize:1, furLength:2, vaccinated:1, dewormed:1, sterilized:0, healthy:1,
+      quantity:1, fee:100, photoAmt:12, hasVideo:1, descWords:45, hasName:1, mixedBreed:0, colorCount:2,
+      bg:"#ffe7c7", fur:"#f3e3cf", ear:"#e8b7a4", type:"cat",
+      story:"Found in a drain in Cheras, now professionally adorable. The model expects her adopted within the month — she needs the spotlight least." }
+  ];
+  function petFeatures(p){
+    var desc = p.story;
+    var words = desc.match(/[A-Za-z']+/g) || [];
+    var lower = words.map(function(w){ return w.toLowerCase(); });
+    var n = words.length;
+    function wordCount(list){
+      var c = 0;
+      for (var i = 0; i < lower.length; i++){
+        if (PET_MODEL_V2.wordlists[list].indexOf(lower[i]) !== -1) c++;
+      }
+      return c;
+    }
+    var letterCount = (desc.match(/[A-Za-z]/g) || []).length;
+    var upperCount = (desc.match(/[A-Z]/g) || []).length;
+    var sentences = desc.split(/[.!?]+/).filter(Boolean).length;
+    var nameLower = p.name.trim().toLowerCase();
+    return [
+      Math.log1p(p.ageMonths),
+      p.species === "Dog" ? 1 : 0,
+      p.sex === "Male" ? 1 : 0,
+      p.maturitySize,
+      p.furLength,
+      p.vaccinated, p.dewormed, p.sterilized, p.healthy,
+      clip(p.quantity, 1, 10),
+      Math.log1p(p.fee),
+      clip(p.photoAmt, 0, 30),
+      p.hasVideo,
+      Math.log1p(p.descWords),
+      p.hasName, p.mixedBreed, p.colorCount,
+      n ? words.reduce(function(s, w){ return s + w.length; }, 0) / n : 0,
+      letterCount ? upperCount / letterCount : 0,
+      Math.log1p((desc.match(/!/g) || []).length),
+      Math.log1p(sentences),
+      sentences ? n / sentences : 0,
+      Math.log1p(wordCount("positive")),
+      Math.log1p(wordCount("health")),
+      Math.log1p(wordCount("urgency")),
+      Math.log1p(wordCount("negative")),
+      Math.log1p(wordCount("contact")),
+      /\d/.test(desc) ? 1 : 0,
+      /\d+\s*(month|year|week|day)/i.test(desc) ? 1 : 0,
+      Math.log1p(wordCount("young")),
+      Math.log1p(wordCount("senior")),
+      Math.log1p(wordCount("trained")),
+      lower.indexOf("free") !== -1 ? 1 : 0,
+      nameLower && desc.toLowerCase().indexOf(nameLower) !== -1 ? 1 : 0,
+      Math.log1p((desc.match(/\d/g) || []).length),
+      Math.log1p(desc.length)
+    ];
+  }
+  function faceSVG(p){
+    var ears = p.type.indexOf("cat") === 0
+      ? '<path d="M38 44 L32 16 L58 32 Z" fill="' + p.fur + '"/><path d="M82 44 L88 16 L62 32 Z" fill="' + p.fur + '"/>' +
+        '<path d="M41 38 L38 24 L52 32 Z" fill="' + p.ear + '"/><path d="M79 38 L82 24 L68 32 Z" fill="' + p.ear + '"/>'
+      : '<ellipse cx="30" cy="52" rx="11" ry="24" fill="' + p.ear + '"/><ellipse cx="90" cy="52" rx="11" ry="24" fill="' + p.ear + '"/>';
+    var eyes = p.type === "cat1"
+      ? '<circle cx="46" cy="60" r="5" fill="#33302a"/><path d="M68 60 h12" stroke="#33302a" stroke-width="3.5" stroke-linecap="round"/>'
+      : '<circle cx="46" cy="60" r="5" fill="#33302a"/><circle cx="74" cy="60" r="5" fill="#33302a"/>';
+    var muzzle = p.type.indexOf("dog") === 0
+      ? '<ellipse cx="60" cy="80" rx="16" ry="11" fill="#fff8ec"/><ellipse cx="60" cy="74" rx="6" ry="4.5" fill="#33302a"/>'
+      : '<path d="M54 76 q6 -4 12 0 q-2 6 -6 6 q-4 0 -6 -6Z" fill="#c98a76"/><path d="M60 82 v4 M60 86 q-6 5 -12 2 M60 86 q6 5 12 2" stroke="#8a6a55" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    return '<svg width="104" height="104" viewBox="0 0 120 120" role="img" aria-label="Illustration of ' + p.name + '">' +
+      ears + '<ellipse cx="60" cy="66" rx="36" ry="34" fill="' + p.fur + '"/>' + eyes + muzzle + '</svg>';
+  }
+  function chip(label, on){
+    return '<span class="chip' + (on ? "" : " no") + '">' + (on ? "✓ " : "") + label + '</span>';
+  }
+  function renderPets(){
+    var scored = pets.map(function(p){
+      var pFast = predictPetFast(petFeatures(p));
+      var spotlight = 0.6 * (1 - pFast) + 0.4 * Math.min(p.daysWaiting / 180, 1);
+      return { pet:p, pFast:pFast, spotlight:spotlight };
+    }).sort(function(a,b){ return b.spotlight - a.spotlight; });
+
+    $("petsGrid").innerHTML = scored.map(function(item, i){
+      var p = item.pet;
+      var ageLabel = p.ageMonths >= 12
+        ? (Math.round(p.ageMonths / 12 * 10) / 10) + " years (" + p.ageMonths + " months)"
+        : p.ageMonths + " months";
+      return '<article class="pet' + (i === 0 ? " top" : "") + '">' +
+        '<span class="rank">#' + (i + 1) + (i === 0 ? " · Today's spotlight" : "") + '</span>' +
+        '<div class="face" style="background:' + p.bg + '">' + faceSVG(p) + '</div>' +
+        '<h3>' + p.name + '</h3>' +
+        '<div class="meta">' + p.species + ' · ' + p.sex + ' · ' + ageLabel + '<br>Waiting ' + p.daysWaiting + ' days · ' + p.photoAmt + ' photos · ' + p.descWords + '-word description</div>' +
+        '<p class="story">' + p.story + '</p>' +
+        '<div class="score-row"><span>Spotlight score</span><span>' + item.spotlight.toFixed(3) + '</span></div>' +
+        '<div class="scorebar"><i style="width:' + Math.round(item.spotlight * 100) + '%"></i></div>' +
+        '<div class="score-row"><span>p_fast_adoption (≤30 days)</span><span>' + Math.round(item.pFast * 100) + '%</span></div>' +
+        '<div class="chips">' +
+          chip("Vaccinated", p.vaccinated) + chip("Dewormed", p.dewormed) +
+          chip("Sterilized", p.sterilized) + chip("Healthy", p.healthy) +
+          chip(p.mixedBreed ? "Mixed breed" : "Pedigree", 1) +
+          chip(p.hasVideo ? "Has video" : "No video", p.hasVideo) +
+          '<span class="chip">Fee RM' + p.fee + '</span>' +
+          (p.quantity > 1 ? '<span class="chip">Bonded pair ×' + p.quantity + '</span>' : '') +
+        '</div>' +
+        '<button type="button" class="view-btn" data-pet="' + p.name + '">View profile</button>' +
+        '</article>';
+    }).join("");
+
+    Array.prototype.forEach.call(document.querySelectorAll(".view-btn"), function(btn){
+      btn.addEventListener("click", function(){
+        bumpSlider("viewsSlider", 1);
+        btn.classList.add("viewed");
+        btn.textContent = "Profile viewed ✓ — view again";
+        updateDonationModel();
+        toast("Viewing <b>" + btn.getAttribute("data-pet") + "</b> counts as a pet view — watch the donation-intent model react below.");
+      });
+    });
+  }
+
+  /* ---------- donation-intent model ---------- */
+  var amtBtns = Array.prototype.slice.call(document.querySelectorAll(".amt"));
+  function recommendedFor(p){
+    if (p < 0.15) return 3;
+    if (p < 0.35) return 5;
+    if (p < 0.65) return 10;
+    return 20;
+  }
+  function updateDonationModel(){
+    var session = +$("sessionSlider").value,
+        feeds = +$("feedsSlider").value,
+        views = +$("viewsSlider").value,
+        past = +$("pastSlider").value,
+        streakDays = +$("streakSlider").value;
+    $("sessionOut").textContent = session + " min";
+    $("feedsOut").textContent = feeds;
+    $("viewsOut").textContent = views;
+    $("pastOut").textContent = past;
+    $("streakOut").textContent = streakDays + (streakDays === 1 ? " day" : " days");
+
+    var p = predict(MODELS.donation_intent, [session, feeds, views, past, streakDays]);
+    var rec = recommendedFor(p);
+    var show20 = p >= 0.65;
+    $("amt20").hidden = !show20;
+    $("amounts").classList.toggle("has20", show20);
+    if (!show20 && selectedAmt === 20){ selectedAmt = rec; userOverride = false; }
+    if (!userOverride) selectedAmt = rec;
+
+    $("intentNum").textContent = Math.round(p * 100) + "%";
+    amtBtns.forEach(function(b){
+      var v = +b.getAttribute("data-amt");
+      b.classList.toggle("recommended", v === rec);
+      b.classList.toggle("selected", v === selectedAmt);
+      b.setAttribute("aria-pressed", v === selectedAmt ? "true" : "false");
+      b.setAttribute("aria-label", "RM" + v + (v === rec ? " (model pick)" : ""));
+    });
+    $("donateBtn").textContent = "Demo top-up: add RM" + selectedAmt + " to the demo pool";
+    $("intentText").textContent = userOverride && selectedAmt !== rec
+      ? "predicted donation intent for this visitor. You've overridden the model's RM" + rec + " pick — the donor always has the final word."
+      : "predicted donation intent for this visitor right now. The highlighted RM" + rec + " follows the probability" + (show20 ? " — intent is very high, so RM20 joins the options." : ".");
+  }
+  ["sessionSlider","feedsSlider","viewsSlider","pastSlider","streakSlider"].forEach(function(id){
+    $(id).addEventListener("input", updateDonationModel);
+  });
+  amtBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      selectedAmt = +b.getAttribute("data-amt");
+      userOverride = true;
+      updateDonationModel();
+    });
+  });
+  /* session minutes tick up in real time, like a real session would */
+  setInterval(function(){
+    var s = $("sessionSlider");
+    if (+s.value < +s.max){ s.value = +s.value + 1; updateDonationModel(); }
+  }, 60000);
+
+  function demoTopUp(amount){
+    pool += amount;
+    bumpSlider("pastSlider", 1);
+    userOverride = false;
+    var meals = Math.floor(amount / 3), rest = amount % 3;
+    var mealText = meals + (meals === 1 ? " meal" : " meals") + (rest ? " + RM" + rest + " toward the next" : "");
+    toast("Demo top-up: <b>RM" + amount + "</b> added to the demo pool — that's <b>" + mealText + "</b> of feeding. No real money moved; in production this payment would run on PetFinder.my's channels.");
+    $("kittyLine").textContent = "RM" + amount + " into the pool? Generous. I shall pretend I planned this all along. Now — feed me.";
+    renderHero(); flash("statPool"); hearts();
+    updateDonationModel();
+  }
+  $("donateBtn").addEventListener("click", function(){ demoTopUp(selectedAmt); });
+  $("demoTopUpBtn").addEventListener("click", function(){ demoTopUp(10); });
+
+  /* ---------- churn model ---------- */
+  function updateChurn(){
+    var days = +$("churnDaysSlider").value,
+        streakDays = +$("churnStreakSlider").value,
+        feedsTotal = +$("churnFeedsSlider").value,
+        ignored = +$("churnNotifSlider").value;
+    $("churnDaysOut").textContent = days + (days === 1 ? " day" : " days");
+    $("churnStreakOut").textContent = streakDays + (streakDays === 1 ? " day" : " days");
+    $("churnFeedsOut").textContent = feedsTotal;
+    $("churnNotifOut").textContent = ignored;
+
+    var risk = predict(MODELS.churn_7d, [days, streakDays, feedsTotal, ignored]);
+    var pct = Math.round(risk * 100);
+    $("churnNum").textContent = pct + "%";
+    $("riskDot").style.left = pct + "%";
+
+    var adv = $("churnAdvice"), preview = $("nudgePreview");
+    if (risk < 0.35){
+      adv.className = "advice";
+      adv.textContent = "No reminder sent. Risk is below the 35% band edge — the habit is healthy, and messaging now would only train them to ignore Kitty.";
+      preview.classList.add("dim");
+    } else if (risk <= 0.75){
+      adv.className = "advice warn";
+      adv.textContent = "Reminder sent. Risk sits inside the 35–75% middle band — one warm, specific “your cat is hungry” message, naming the spotlight pet and the streak at stake.";
+      preview.classList.remove("dim");
+    } else {
+      adv.className = "advice hot";
+      adv.textContent = "No reminder sent. Risk is above the 75% band edge — this supporter is likely gone, and PawLoop would rather stay quiet than spam. A win-back, if any, belongs in a different channel.";
+      preview.classList.add("dim");
+    }
+  }
+  ["churnDaysSlider","churnStreakSlider","churnFeedsSlider","churnNotifSlider"].forEach(function(id){
+    $(id).addEventListener("input", updateChurn);
+  });
+
+  renderHero();
+  renderPets();
+  updateDonationModel();
+  updateChurn();
+})();
+</script>
+<script>
+/* PawLoop live counts (Cloudflare Worker + KV). Anonymous counters only:
+   no IP, no user-agent, no personal data is sent or stored. If the API is
+   absent (static demo hosting) every call fails silently and the page stays
+   a pure demo; no number is ever invented client-side. */
+(function(){
+  "use strict";
+  var textEl = document.getElementById("liveStatsText");
+  var feedEl = document.getElementById("liveFeedCount");
+  var visitorEl = document.getElementById("liveVisitorCount");
+  function render(d){
+    if (!d || typeof d.totalFeeds !== "number") return;
+    if (d.totalFeeds <= 0){
+      textEl.textContent = "Be the first feeder — no community feedings counted yet.";
+      feedEl.hidden = true; visitorEl.hidden = true;
+      return;
+    }
+    textEl.innerHTML = "<b>" + d.totalFeeds + "</b> community feedings so far" +
+      (typeof d.todayFeeds === "number" ? " (" + d.todayFeeds + " today)" : "") +
+      (typeof d.visitors === "number" && d.visitors > 0 ? " \u00b7 <b>" + d.visitors + "</b> visits counted" : "") +
+      (typeof d.poolBalanceRm === "number" ? " \u00b7 simulated pool RM" + d.poolBalanceRm : "") +
+      ". Counts are anonymous; the pool is simulated \u2014 no real money moves here.";
+    feedEl.textContent = String(d.totalFeeds); feedEl.hidden = false;
+    if (typeof d.visitors === "number"){ visitorEl.textContent = String(d.visitors); visitorEl.hidden = false; }
+  }
+  function post(path, body){
+    return fetch(path, {method:"POST", headers:{"content-type":"application/json"},
+      body: JSON.stringify(body || {}), keepalive:true}).catch(function(){ return null; });
+  }
+  function refresh(){
+    fetch("/api/stats", {headers:{"accept":"application/json"}})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(render)
+      .catch(function(){ /* static demo: keep the honest placeholder */ });
+  }
+  post("/api/event", {type:"page_view"}).then(refresh);
+  /* Snapshot the demo pool in the capture phase (before the demo feed
+     handler deducts RM3), then report in the bubble phase only if the
+     feeding actually had pool to spend. */
+  var poolBeforeFeed = null;
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest && e.target.closest("#feedBtn")){
+      var poolEl = document.getElementById("poolNum");
+      poolBeforeFeed = poolEl ? parseInt(poolEl.textContent, 10) : 0;
+    }
+  }, true);
+  document.addEventListener("click", function(e){
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest("#feedBtn")){
+      var hadPool = typeof poolBeforeFeed === "number" && poolBeforeFeed >= 3;
+      poolBeforeFeed = null;
+      if (!hadPool) return;
+      post("/api/event", {type:"feed_click"});
+      post("/api/feed", {}).then(function(r){
+        if (r && r.ok) return r.json().then(render);
+      }).catch(function(){});
+      return;
+    }
+    if (e.target.closest("[data-pet]")) post("/api/event", {type:"profile_view"});
+  });
+})();
+</script>
+</body>
+</html>
