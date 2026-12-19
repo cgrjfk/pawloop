@@ -153,6 +153,6 @@ event logging and A/B tested before any claim about donor behaviour is made.
 Until then, prompts stay conservative, the demo stays money-free, and the one
 model making real-world claims is the one trained on real pets.
 
-Live demo: https://cgrjfk.github.io/pawloop/ · Code and notebook: https://github.com/cgrjfk/pawloop
+Live demo (with live anonymous stats): https://pawloop.luckgril55.workers.dev/ · Mirror: https://cgrjfk.github.io/pawloop/ · Code and notebook: https://github.com/cgrjfk/pawloop
 
-*Word count: 1,445 words (links excluded).*
+*Word count: 1,450 words (links excluded).*

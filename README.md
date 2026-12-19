@@ -11,7 +11,9 @@ opens the day's session: alongside the game you meet a **spotlight pet** from a
 real shelter listing — chosen by a model to surface the animals a
 cuteness-ranked feed would bury: older, plain-looking, long-waiting pets.
 
-▶️ **Play the live demo:** https://cgrjfk.github.io/pawloop/
+▶️ **Play the live demo (with live anonymous stats):** https://pawloop.luckgril55.workers.dev/
+
+Mirror: https://cgrjfk.github.io/pawloop/
 
 ## How it works
 
