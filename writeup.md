@@ -61,8 +61,9 @@ logistic (0.6391) and an age-only baseline (0.6071), and within 0.0034 AUC of
 an unconstrained HistGradientBoosting with the same features (0.6911). The
 whole model is a 42 KB JSON of trees; inference is a tree walk in the browser,
 still zero server cost. Text features alone added +0.0093 AUC to the reference
-model, which is why listing copy — the cheapest signal a shelter controls —
-earns its place.
+model, so listing copy earns its place. The notebook also reports threshold
+metrics (F1 0.641 at 0.5) and subgroup AUCs (cats 0.690, dogs 0.681; ≤12
+months 0.687, older 0.652).
 
 Crucially, the product inverts the prediction. The spotlight score is
 `0.6 × (1 − p_fast_adoption) + 0.4 × min(days_waiting / 180, 1)`, so

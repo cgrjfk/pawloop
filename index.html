@@ -396,9 +396,8 @@
     <div class="sec-head">
       <h2 id="pets-h">Who gets featured today?</h2>
       <p>Shelter feeds usually surface the youngest, cutest listing first — and the senior dog waits another month. PawLoop ranks demo adoptable pets by a <b>spotlight score</b> that deliberately boosts animals the model expects to be adopted slowly <i>and</i> who have already waited a long time.</p>
-      <p><b>Pet model trained on real PetFinder.my 2019 data (14,993 listings), test AUC 0.688 for adoption within 30 days</b> — a compact gradient-boosting model (60 small trees, 36 listing + description-text features, 42 KB JSON) running in-browser. The six pets below are fictional demo listings with realistic feature values; every probability is computed live in your browser by the embedded trees.</p>
+      <p>The ranking model is trained on <b>real PetFinder.my listings</b> and runs live in your browser. The six pets below are fictional demo listings; every probability is computed on this page. Model details, accuracy and formulas are in <b>Technical details</b> near the bottom.</p>
     </div>
-    <div class="formula">raw = 0.010672 + 0.08 × Σ leaf values of 60 trees &nbsp;·&nbsp; p_fast_adoption = sigmoid(1.197889 × raw − 0.004055) &nbsp;·&nbsp; spotlight = 0.6 × (1 − p_fast_adoption) + 0.4 × min(days_waiting / 180, 1)</div>
     <div class="pets" id="petsGrid"></div>
     <p class="note" style="margin-top:16px">Notice who wins: not the kitten. <b>Ah Boy</b>, nine years old and waiting 214 days, has the lowest predicted chance of fast adoption — so he becomes <b>Today's spotlight</b>, exactly the animal a “cutest first” feed would bury. Tap <b>View profile</b> on any pet: pet views are one of the session signals the donation model reads below.</p>
   </section>
@@ -407,7 +406,7 @@
   <section id="donate" aria-labelledby="donate-h">
     <div class="sec-head">
       <h2 id="donate-h">The ask, and the nudge — computed live</h2>
-      <p>Both panels run the retrained logistic models in your browser: standardize each feature with its training mean/std, dot with the weights, add the bias, apply the sigmoid. Feeding Kitty, viewing pets and topping up the pool update the donation inputs in real time; the sliders let you simulate other visitors.</p>
+      <p>Two small models run live in your browser: one suggests a donation amount, the other decides whether a gentle reminder is worth sending. Feeding Kitty, viewing pets and topping up the pool update them in real time; the sliders let you simulate other visitors.</p>
       <p class="honest" style="margin-top:14px">Donation &amp; churn models are trained on transparently labelled synthetic behaviour data — no public donor labels exist yet.</p>
     </div>
 
@@ -415,7 +414,6 @@
       <div class="card">
         <h3>How much to ask?</h3>
         <p class="sub">The donation-intent model reads the visitor's session behaviour and highlights the amount they are most likely to give — a gentle RM3 for the curious, RM10 for the committed, RM20 only when intent is very high.</p>
-        <div class="formula">donation_intent: [session_minutes, feeds_today, pet_views, past_donations, streak_days] → sigmoid(bias + Σ w·z)</div>
 
         <div class="slider-row">
           <label for="sessionSlider">Session minutes <output id="sessionOut">6 min</output></label>
@@ -457,7 +455,6 @@
       <div class="card">
         <h3>When to nudge?</h3>
         <p class="sub">The churn model estimates the risk a supporter disappears within 7 days. A “your cat is hungry” reminder is sent <b>only when risk sits in a middle band (35–75%)</b> — below it, messaging would be spam; above it, the habit is likely gone and PawLoop stays quiet rather than nagging.</p>
-        <div class="formula">churn_7d: [days_since_visit, streak_days, feeds_total, notifications_ignored] → sigmoid(bias + Σ w·z)</div>
 
         <div class="slider-row">
           <label for="churnDaysSlider">Days since last visit <output id="churnDaysOut">5 days</output></label>
@@ -527,20 +524,18 @@
       <div class="cost"><div class="num">$<span>0</span></div><h3>Inference, forever</h3><p>The pet model is 60 small trees (42 KB of JSON); the other two are logistic regressions. All run in the browser — no GPU, no per-request API cost, works after first load.</p></div>
       <div class="cost"><div class="num">~100<span>%</span></div><h3>Reaches food &amp; vet care</h3><p>With near-zero operating cost and payments on PetFinder.my's rails, donations go to meals and medicine — not to keeping the tool alive.</p></div>
     </div>
-    <div class="card assumptions">
-      <h3>Cost assumptions</h3>
-      <ul>
+    <details class="card">
+      <summary>Technical details: models, formulas and cost assumptions</summary>
+      <h3 style="margin:14px 0 0">Cost assumptions</h3>
+      <ul class="model-list">
         <li><b>Hosting:</b> a single static HTML file (tens of KB, no build step) served from Cloudflare's free tier; 1,000 users × a few page views each sits far inside free-tier request and bandwidth allowances.</li>
         <li><b>Inference:</b> the pet model's 60 trees (42 KB JSON) and the other models' coefficients are embedded in the page; predictions are computed client-side, so marginal cost per prediction is $0.</li>
         <li><b>State:</b> this demo keeps pool/streak in page memory. Production would persist pool and streak counters in a free-tier key-value store with batched, aggregated writes — still ≈$0 at 1,000-user scale, with a paid tier only needed well beyond it.</li>
         <li><b>Payments:</b> handled by PetFinder.my's existing channels, so PawLoop carries no payment-processing infrastructure or compliance cost.</li>
       </ul>
-    </div>
-
-    <details class="card">
-      <summary>Under the hood: the three models</summary>
+      <h3 style="margin:18px 0 0">The three models</h3>
       <ul class="model-list">
-        <li><b>pet_fast_adoption</b> — compact gradient-boosting model (60 small trees, 36 listing + description-text features, 42 KB JSON) running in-browser (<code>log_age_months, is_dog, is_male, maturity_size, fur_length, vaccinated, dewormed, sterilized, healthy, quantity, log_fee, photo_amt, has_video, desc_words_log, has_name, mixed_breed, color_count, avg_word_len, upper_ratio, exclaim_log, sentence_log, avg_sentence_len, pos_log, health_log, urgency_log, neg_log, contact_log, has_digit, has_age_number, young_log, senior_log, trained_log, free_word, name_in_desc, digit_count_log, desc_chars_log</code>), trained on real PetFinder.my 2019 data (14,993 listings); test AUC 0.688 (0.6877) for adoption within 30 days, Platt-calibrated. Spotlight score blends <code>1 − p_fast_adoption</code> with waiting time so overlooked animals surface first.</li>
+        <li><b>pet_fast_adoption</b> — compact gradient-boosting model (60 small trees, 36 listing + description-text features, 42 KB JSON) running in-browser (<code>log_age_months, is_dog, is_male, maturity_size, fur_length, vaccinated, dewormed, sterilized, healthy, quantity, log_fee, photo_amt, has_video, desc_words_log, has_name, mixed_breed, color_count, avg_word_len, upper_ratio, exclaim_log, sentence_log, avg_sentence_len, pos_log, health_log, urgency_log, neg_log, contact_log, has_digit, has_age_number, young_log, senior_log, trained_log, free_word, name_in_desc, digit_count_log, desc_chars_log</code>), trained on real PetFinder.my 2019 data (14,993 listings); test AUC 0.688 (0.6877) for adoption within 30 days, Platt-calibrated. Spotlight score blends <code>1 − p_fast_adoption</code> with waiting time so overlooked animals surface first. At a 0.5 threshold on the test set: precision 0.639, recall 0.643, F1 0.641; subgroup AUC is 0.690 for cats vs 0.681 for dogs and 0.687 for animals ≤12 months vs 0.652 for older animals (full analysis in the Kaggle notebook).</li>
         <li><b>donation_intent</b> — logistic regression on session behaviour (<code>session_minutes, feeds_today, pet_views, past_donations, streak_days</code>), trained on transparently labelled synthetic behaviour data; maps intent probability to a suggested amount (RM3 / RM5 / RM10, RM20 only at very high intent).</li>
         <li><b>churn_7d</b> — logistic regression on (<code>days_since_visit, streak_days, feeds_total, notifications_ignored</code>), also synthetic-trained; a reminder is sent only when predicted risk is in the 35–75% middle band.</li>
         <li>Inference in this page: the pet model sums its 60 trees (<code>raw = 0.010672 + 0.08 × Σ leaf values; p_fast = sigmoid(1.197889 × raw − 0.004055)</code>), while donation and churn use <code>p = sigmoid(bias + Σ w_i · (x_i − mean_i) / std_i)</code> — all embedded exactly in the source; open “view source” and check.</li>
