@@ -30,15 +30,18 @@ logistic regressions for the two behaviour models:
 3. **Churn re-engagement** decides whether a lapsed player receives one gentle
    nudge instead of repeated notifications.
 
-That restraint is the product philosophy in miniature. PawLoop is not trying to
-maximise the size of a single gift or the number of notifications sent; it is
-trying to still be open on the player's phone next month. A feeding ritual that
-takes seconds, a supervisor cat with a real personality, a streak worth keeping,
-and one new animal to meet each day are all retention mechanics, but they are
-also the fundraising mechanics: every return visit is a fresh, unpressured
-opportunity to care about a specific pet and the shelter looking after it. The
-models exist to protect that loop — surfacing the right pet, asking at the right
-moment, and staying quiet when asking would do more harm than good.
+That restraint is the philosophy: PawLoop tries to still be open on the
+player's phone next month, not to maximise one gift. Every return visit is a
+fresh, unpressured chance to care about a specific pet; the models protect
+that loop — right pet, right moment, quiet when asking would harm.
+
+Four story mechanics deepen the loop. A **follow-the-story card** reports
+back tomorrow on yesterday's spotlight pet (views, messages, progress) —
+clearly labelled simulation in the demo, real PetFinder.my view/status data
+in production. **Kitty's diary** gives a daily supervisor's verdict on that
+pet. A **waiting-time bar** on each card fills with days waited and visibly
+shrinks as demo care covers them. And the homepage shows **kitty herself,
+photographed, not AI-generated** — the founder is a real cat.
 
 ## Models and data
 
@@ -156,4 +159,4 @@ model making real-world claims is the one trained on real pets.
 
 Live demo (with live anonymous stats): https://pawloop.luckgril55.workers.dev/ · Mirror: https://cgrjfk.github.io/pawloop/ · Code and notebook: https://github.com/cgrjfk/pawloop
 
-*Word count: 1,450 words (links excluded).*
+*Word count: about 1,460 words (links excluded).*
